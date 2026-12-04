@@ -139,3 +139,21 @@ footer {
 #code-review a:focus-visible {
     text-decoration: underline;
 }
+
+/* Enhancement pages */
+main a { color: #1e416d; }
+a:focus-visible { outline: 3px solid #507eb0; outline-offset: 3px; }
+.resource-link { display: inline-block; padding: 10px 16px; background: #263f63; color: white; border-radius: 5px; text-decoration: none; font-weight: bold; }
+main a.resource-link { color: white; }
+.resource-link:hover { background: #172b4d; text-decoration: underline; }
+.metric { text-align: center; }
+.metric strong { display: block; font-size: 2rem; color: #172b4d; }
+.table-scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 12px; border: 1px solid #dbe3ed; text-align: left; vertical-align: top; }
+thead th { background: #263f63; color: white; }
+.architecture-chain { display: grid; gap: 6px; text-align: center; }
+.architecture-chain span:not([aria-hidden]) { padding: 10px; border: 1px solid #dbe3ed; border-radius: 5px; background: white; }
+.resource-list li { margin: 8px 0; }
+#narrative p { max-width: 85ch; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
