@@ -1,0 +1,10 @@
+.algorithms-page svg { display:block; width:100%; max-width:300px; margin:auto; height:auto; }
+.algorithms-page .benchmark-controls { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:12px; }
+.algorithms-page .benchmark-controls label { display:grid; gap:5px; font-weight:bold; }
+.algorithms-page select { font:inherit; color:inherit; padding:8px; border:1px solid #64748b; border-radius:4px; background:white; width:100%; }
+.algorithms-page select:focus-visible,.algorithms-page .table-scroll:focus-visible { outline:3px solid #507eb0; outline-offset:3px; }
+.algorithms-page .benchmark-track { height:24px; background:#e5eaf0; border-radius:4px; overflow:hidden; }
+.algorithms-page .benchmark-bar { height:100%; }
+.algorithms-page .bst { background:#64748b; }
+.algorithms-page .avl { background:#1e416d; }
+.algorithms-page table { min-width:560px; }
