@@ -1,42 +1,773 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Databases | CS 499 ePortfolio</title><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="databases.css"><script src="databases.js" defer></script></head><body><header><div class="container"><p>Enhancement Three · Databases</p><h1>Grazioso Salvare Animal Shelter Dashboard</h1><p>Python · MongoDB · PyMongo · Dash · Automated Testing</p></div></header><nav aria-label="Main navigation"><div class="container"><a href="../index.html">Home</a><a href="../index.html#code-review">Code Review</a><a href="#comparison">Database Design</a><a href="#benchmarks">Benchmarks</a><a href="#security">Security</a><a href="#testing">Testing</a><a href="#narrative">Narrative</a><a href="#resources">Resources</a></div></nav><main class="container databases-page"><section><h2>Project Overview</h2><p>Originally developed in April 2026 for CS 340, this interactive dashboard helps a fictional rescue organization identify suitable dogs from animal shelter outcome records. The enhancement moves data processing into MongoDB, strengthens database safeguards, and preserves the original dashboard workflow.</p><div class="card-grid"><div class="card metric"><strong>99.9%</strong>Initial table retrieval reduction (10,000 to 10 records)</div><div class="card metric"><strong>98.41%</strong>Largest measured filtered retrieval time reduction</div><div class="card metric"><strong>880</strong>Passing automated tests</div></div></section>
-<section id="comparison"><h2>Original vs. Enhanced Database Design</h2><div class="card-grid"><div class="card"><h3>Original processing</h3><div class="db-flow"><div>MongoDB<br>All matching records</div><span aria-hidden="true">↓</span><div>Python CRUD module<br>Unbounded retrieval</div><span aria-hidden="true">↓</span><div>Dash dashboard<br>Local filtering, sorting, pagination and breed counts</div></div><p>Initial unfiltered table retrieval: 10,000 documents.</p></div><div class="card"><h3>Enhanced processing</h3><div class="db-flow"><div>Dash dashboard<br>Validated filter and page controls</div><span aria-hidden="true">↓</span><div>Python CRUD module<br>Validated queries and bounded requests</div><span aria-hidden="true">↓</span><div>MongoDB<br>Compound index and database-side processing</div><span aria-hidden="true">↓</span><div>Page records · Total count · Breed aggregation</div></div><p>Initial table retrieval: 10 documents; chart covers all matching records.</p></div></div><h3>Workload-specific compound index</h3><div class="db-index"><code>animal_type</code><code>sex_upon_outcome</code><code>breed</code><code>age_upon_outcome_in_weeks</code></div><p>The index targets the original rescue selection criteria. Deterministic identifier sorting remains necessary for the benchmarked filtered queries.</p><h3>Aggregation independent of pagination</h3><p>MongoDB filters, groups, sorts and projects breed counts across the entire filtered dataset. The unfiltered aggregation returns 817 groups instead of 10,000 individual records (91.83% fewer result items, not a measured bandwidth or execution-time reduction).</p></section>
-<section id="benchmarks"><h2>Benchmark Analysis</h2><p>Historical measurements use the same 10,000-record dataset, a warm-up followed by ten timed retrievals, a page size of ten and deterministic identifier sorting. The identifier index was present in both configurations.</p><div class="card" id="explorer" hidden><h3>Interactive performance comparison</h3><div class="benchmark-controls"><label>Query workload<select id="workload"><option value="0">Unfiltered</option><option value="1">Water Rescue</option><option value="2" selected>Mountain/Wilderness Rescue</option><option value="3">Disaster Rescue/Tracking</option></select></label><label>Performance metric<select id="metric"><option value="time">Retrieval time</option><option value="docs">Documents examined</option></select></label></div><div aria-live="polite" aria-atomic="true"><p>Before compound indexing: <strong id="before-value"></strong></p><div class="benchmark-track" aria-hidden="true"><div id="before-bar" class="benchmark-bar before"></div></div><p>After compound indexing: <strong id="after-value"></strong></p><div class="benchmark-track" aria-hidden="true"><div id="after-bar" class="benchmark-bar after"></div></div><p id="result"></p><p id="interpretation"></p></div><p>Linear bars are scaled to the larger selected value.</p></div><h3>Complete historical results</h3><div class="table-scroll" tabindex="0" role="region" aria-label="Average Paginated Query Retrieval Time Before and After Compound Indexing"><table><caption>Average Paginated Query Retrieval Time Before and After Compound Indexing</caption><thead><tr><th scope="col">Query Workload</th><th scope="col">Before Indexing (ms)</th><th scope="col">After Indexing (ms)</th><th scope="col">Reduction</th></tr></thead><tbody><tr><td>Unfiltered</td><td>0.427</td><td>0.271</td><td>36.53%</td></tr><tr><td>Water Rescue</td><td>12.866</td><td>0.407</td><td>96.84%</td></tr><tr><td>Mountain/Wilderness Rescue</td><td>30.984</td><td>0.494</td><td>98.41%</td></tr><tr><td>Disaster Rescue/Tracking</td><td>23.466</td><td>0.379</td><td>98.38%</td></tr></tbody></table></div><div class="table-scroll" tabindex="0" role="region" aria-label="Documents Examined Before and After Compound Indexing"><table><caption>Documents Examined Before and After Compound Indexing</caption><thead><tr><th scope="col">Query Workload</th><th scope="col">Before Indexing</th><th scope="col">After Indexing</th><th scope="col">Reduction</th></tr></thead><tbody><tr><td>Unfiltered</td><td>10</td><td>10</td><td>0.00%</td></tr><tr><td>Water Rescue</td><td>4,222</td><td>17</td><td>99.60%</td></tr><tr><td>Mountain/Wilderness Rescue</td><td>10,000</td><td>5</td><td>99.95%</td></tr><tr><td>Disaster Rescue/Tracking</td><td>10,000</td><td>4</td><td>99.96%</td></tr></tbody></table></div><h3>Investigating a performance regression</h3><div class="db-flow progression"><div>Original unbounded retrieval<br><strong>9.106 ms</strong></div><span aria-hidden="true">→</span><div>Pagination without compound index<br><strong>30.984 ms</strong></div><span aria-hidden="true">→</span><div>Pagination with compound index<br><strong>0.494 ms</strong></div></div><p>Mountain/Wilderness Rescue illustrates why optimization must be evaluated with execution statistics rather than assumed effective. These are retrieval measurements, not complete dashboard response times. The unfiltered timing improvement cannot necessarily be attributed to the compound index.</p></section>
-<section id="security"><h2>Security and Data Integrity</h2><div class="card-grid"><div class="card"><h3>Validated operations</h3><p>Restrict supported fields, operators, types and values. Single-record updates and deletions require a validated MongoDB document identifier.</p></div><div class="card"><h3>Controlled bulk operations</h3><p>Separate methods require explicit confirmation, nonempty validated queries and a maximum of 100 selected records.</p></div><div class="card"><h3>Configuration and reliability</h3><p>The enhanced CRUD module uses environment-based configuration, sanitized errors and connection/resource management. Production authentication and authorization remain necessary.</p></div></div></section>
-<section id="tradeoffs"><h2>Design Trade-offs and Limitations</h2><div class="card-grid"><div class="card"><h3>Index maintenance</h3><p>Faster filtered retrieval comes with additional storage and write maintenance costs.</p></div><div class="card"><h3>Offset pagination</h3><p>Bounded page sizes and offsets limit excessive requests; cursor pagination is a future option for larger datasets.</p></div><div class="card"><h3>Legacy data</h3><p>Preserve existing duplicate animal identifiers, missing values and a negative calculated age while enforcing stricter validation on new or modified values.</p></div><div class="card"><h3>Filter flexibility</h3><p>Dedicated validated controls reduce arbitrary column filtering in exchange for greater query control.</p></div><div class="card"><h3>Consistency</h3><p>Separate counting, retrieval and aggregation do not guarantee a common snapshot. Reused aggregation results can become stale after external changes.</p></div><div class="card"><h3>Production readiness</h3><p>Application safeguards complement, but do not replace, database authentication, authorization and access control.</p></div></div></section>
-<section id="testing"><h2>Testing and Verification</h2><div class="card-grid"><div class="card metric"><strong>880</strong>Automated tests passed; zero failures, one dependency warning</div><div class="card metric"><strong>44/44</strong>Database verification checks passed</div><div class="card metric"><strong>13/13</strong>Manual dashboard checks passed</div></div><p>Historical evidence includes unit tests, live integration tests using isolated temporary collections, regression checks and independent Python verification of aggregation results. The original dataset and rescue criteria were preserved.</p><div class="table-scroll" tabindex="0" role="region" aria-label="Final Enhancement Verification Results"><table><caption>Final Enhancement Verification Results</caption><thead><tr><th scope="col">Verification Category</th><th scope="col">Result</th></tr></thead><tbody><tr><td>Automated unit and integration tests</td><td>880 passed</td></tr><tr><td>Automated test failures</td><td>0</td></tr><tr><td>Final database verification checks</td><td>44 of 44 passed</td></tr><tr><td>Manual dashboard verification checks</td><td>13 of 13 passed</td></tr><tr><td>Original animal outcome records retained</td><td>10,000</td></tr><tr><td>Original breed groups retained</td><td>817</td></tr><tr><td>Water Rescue matching records</td><td>17</td></tr><tr><td>Mountain/Wilderness Rescue matching records</td><td>5</td></tr><tr><td>Disaster Rescue/Tracking matching records</td><td>4</td></tr></tbody></table></div></section><section id="outcomes"><h2>Course Outcome Alignment</h2><p><strong>Primary outcomes 3, 4 and 5:</strong> evidence-based design evaluation, database implementation and security-minded development.</p><p><strong>Supporting outcomes 1 and 2:</strong> reproducible development resources, instructor feedback and professional communication of technical decisions. Documentation supports future collaboration rather than independently proving team development.</p></section><section id="narrative"><h2>Full Enhancement Narrative</h2><p><a href="../documents/enhancement-three-narrative.docx" download>Download final Word narrative</a> · December 7, 2026</p><p>Enhancement Three: Databases</p>
-<p>CS340 Animal Shelter Dashboard/Database</p>
-<h3>Artifact Description</h3>
-<p>The artifact selected for the Databases category is an interactive Animal Shelter Dashboard originally developed in April 2026 for my CS 340 Client/Server Development course at Southern New Hampshire University. The application was originally developed using Python, MongoDB, PyMongo, and Dash within a Jupyter Notebook environment for a fictional client, Grazioso Salvare. The purpose of the application was to provide the client with a simple dashboard that could access, filter, and visualize animal shelter records to help identify dogs that may be suitable for different types of rescue operations. The original application consisted of a reusable Python CRUD module which communicated with the MongoDB database and an interactive dashboard that allowed users to view animal records, apply predefined rescue criteria, and visualize breed distributions and geographic locations. The original application successfully accomplished its intended purpose, but contained several opportunities to improve the security, efficiency, reliability, and scalability of its database operations.</p>
-<h3>Selection Rationale and Completed Enhancement</h3>
-<p>This artifact was selected because it provides an opportunity to demonstrate my abilities to evaluate an existing database-driven application, identify potential weaknesses within its design and implementation, and develop solutions that improve its overall performance, security, and reliability. The original application provided a functional foundation for the application to interact with a MongoDB database, but its approach to retrieving, processing, and modifying data was not necessarily appropriate for larger datasets or more security-conscious environments. By enhancing this artifact, I was able to showcase and further develop my skills involving database management, query optimization, data validation, secure software development, and automated testing while preserving the original purpose and functionality of the application; all of which are particularly relevant to my professional interests in DevOps Engineering and Software Quality Engineering.</p>
-<p>One of the main enhancements to the artifact was improving how the CRUD module retrieves information from the database. The original implementation retrieved all matching records from MongoDB before performing pagination, sorting, and additional filtering within the dashboard itself. This resulted in unnecessary retrieval of potentially large amounts of data when only a small portion of that data needed to be displayed at any given time. The enhanced implementation uses database-side pagination, validated filtering, and deterministic sorting within the Python CRUD module to address this concern. This allowed for the enhanced dashboard to only retrieve the requested page of records while separately determining the total number of records that match the selected criteria. In addition, there were restrictions implemented for the maximum page size and pagination offset to prevent excessively large retrieval requests. Since the original dataset contains 10,000 animal outcome records, the enhanced dashboard was designed to retrieve only 10 documents for its initial table display, representing a 99.9% reduction in the number of documents retrieved for that operation.</p>
-<p>To further improve the database retrieval efficiency, a compound MongoDB  index was implemented based on the existing rescue query patterns of the application. The index incorporates the animal type, sex upon outcome, breed, and age in weeks fields used by the original rescue selection criteria. Rather than creating indexes for every available field within the database, the fields were selected based on the application’s actual query requirements and then evaluated for effectiveness through comparative benchmarking. Database-side aggregation was also implemented to improve how the application calculates breed distributions for the chart located at the bottom of the dashboard. Instead of retrieving every matching animal record and calculating the distribution within the dashboard itself, the MongoDB aggregation pipeline will filter, group, sort, and return calculated breed counts to the dashboard to be displayed. This allows the breed distribution chart to accurately represent the entire filtered dataset independently of the limited number of records displayed within the data table.</p>
-<p>Another major focus of the enhancement involved improving the security and reliability of the database operations. The original CRUD module allowed for the update and delete operations to affect multiple documents based on a supplied query. This introduced the possibility of unintentionally modifying or deleting records. To address this, single-record update and delete operations that require a validated MongoDB document identifier were implemented to replace the old methods. The ability to perform bulk operations was then preserved through separately named methods that require explicit confirmation, nonempty validated queries, and a maximum of 100 selected records per operation. Additional validation was then introduced to restrict supported database fields, query operators, data types, and acceptable values. The embedded database connection configuration was also replaced with environment-based configuration, and improvements were introduced to provide more consistent database connection verification, resource management, and error handling.</p>
-<p>Once the database functionality was enhanced, it was integrated into the existing dashboard preserving its original layout, rescue selection criteria, breed distribution chart, and geographic mapping functionality. Additional database filter controls, configurable page sizes, and improved reset functionality were implemented to support the enhanced retrieval methods. Together, these improvements showcased my ability to develop database solutions that address performance, security, data integrity, and usability concerns without unnecessarily redesigning an existing application.</p>
-<h3>Verification and Correctness Evidence</h3>
-<p>An important aspect of this enhancement was ensuring that none of the changes made to the artifact’s database operations negatively affected the original dataset or application functionality. To ensure this, automated unit and integration tests were developed and executed throughout the enhancement process. The unit tests focused on verifying individual behaviors such as field and query validation, pagination boundaries, sorting instructions, database error handling, and safeguards associated with single-record and bulk operations. The integration tests focused on verifying how those operations behaved when interacting with an actual MongoDB database, including the creation, retrieval, modification, deletion, and aggregation of records. The integration tests were completed using isolated temporary collections within a separate test database to reduce the risk of unintentionally modifying the original dataset during testing. This method allowed for potentially destructive operations to be tested without affecting the original animal shelter records.</p>
-<p>Regression testing was performed alongside the unit and integration testing throughout the enhancement process to verify that newly implemented functionality did not introduce unexpected issues within previously completed components. The final automated regression test execution resulted in 880 passing tests with no test failures and one dependency-related deprecation warning. Additional database verification and manual dashboard testing were performed to confirm the correctness of the completed enhancement.</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Final Enhancement Verification Results"><table><caption>Final Enhancement Verification Results</caption><thead><tr><th scope="col">Verification Category</th><th scope="col">Result</th></tr></thead><tbody><tr><td>Automated unit and integration tests</td><td>880 passed</td></tr><tr><td>Automated test failures</td><td>0</td></tr><tr><td>Final database verification checks</td><td>44 of 44 passed</td></tr><tr><td>Manual dashboard verification checks</td><td>13 of 13 passed</td></tr><tr><td>Original animal outcome records retained</td><td>10,000</td></tr><tr><td>Original breed groups retained</td><td>817</td></tr><tr><td>Water Rescue matching records</td><td>17</td></tr><tr><td>Mountain/Wilderness Rescue matching records</td><td>5</td></tr><tr><td>Disaster Rescue/Tracking matching records</td><td>4</td></tr></tbody></table></div>
-<p>The final verification process confirmed that the expected record counts, known legacy data characteristics, original rescue selection criteria, and expected query results were preserved throughout the enhancement. Manual dashboard testing was used to  confirm that the pagination, sorting, additional filtering, chart accuracy, geographic mapping, and reset functionality operated as intended. The accuracy of the MongoDB aggregation results was verified by comparing them against an independent calculation performed using Python. In addition to verifying correct functionality within the enhanced artifact, these verification results demonstrate my ability to implement database solutions while also applying software quality assurance practices to evaluate their correctness, reliability, and potential regression risks.</p>
-<h3>Benchmark Method and Results</h3>
-<p>To best evaluate the effectiveness of the database performance enhancements, baseline performance measurements were established using the original dataset of 10,000 animal outcome records before introducing the compound index. The benchmarking process evaluated four representative query workloads consisting of an unfiltered retrieval query and the three original rescue selection queries. Both unbounded and paginated retrieval operations were evaluated to better understand the effects of changing the application&#x27;s retrieval strategy. The benchmarking procedures were repeated after the compound index was implemented to provide a more consistent basis for comparison.</p>
-<p>Each workload in the benchmarking included an initial warm-up retrieval followed by ten timed retrieval operations, with the average retrieval time calculated from those operations. The paginated workloads used a page size of ten records and deterministic sorting based on the MongoDB document identifier. MongoDB&#x27;s execution statistics were also collected using its explain functionality to evaluate the number of documents and index keys examined, execution time, and query execution stages. This methodology allowed for both the observed retrieval performance and the underlying database operations responsible for that performance to be effectively evaluated. The measurements in the table represent average first-page document retrieval times across ten benchmark runs before and after the introduction of the compound index while the original MongoDB identifier index was present during both benchmark configurations.</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Average Paginated Query Retrieval Time Before and After Compound Indexing"><table><caption>Average Paginated Query Retrieval Time Before and After Compound Indexing</caption><thead><tr><th scope="col">Query Workload</th><th scope="col">Before Indexing (ms)</th><th scope="col">After Indexing (ms)</th><th scope="col">Reduction</th></tr></thead><tbody><tr><td>Unfiltered</td><td>0.427</td><td>0.271</td><td>36.53%</td></tr><tr><td>Water Rescue</td><td>12.866</td><td>0.407</td><td>96.84%</td></tr><tr><td>Mountain/Wilderness Rescue</td><td>30.984</td><td>0.494</td><td>98.41%</td></tr><tr><td>Disaster Rescue/Tracking</td><td>23.466</td><td>0.379</td><td>98.38%</td></tr></tbody></table></div>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Documents Examined Before and After Compound Indexing"><table><caption>Documents Examined Before and After Compound Indexing</caption><thead><tr><th scope="col">Query Workload</th><th scope="col">Before Indexing</th><th scope="col">After Indexing</th><th scope="col">Reduction</th></tr></thead><tbody><tr><td>Unfiltered</td><td>10</td><td>10</td><td>0.00%</td></tr><tr><td>Water Rescue</td><td>4,222</td><td>17</td><td>99.60%</td></tr><tr><td>Mountain/Wilderness Rescue</td><td>10,000</td><td>5</td><td>99.95%</td></tr><tr><td>Disaster Rescue/Tracking</td><td>10,000</td><td>4</td><td>99.96%</td></tr></tbody></table></div>
-<p>The introduction of the compound index led to significant improvements in the average retrieval times of the original rescue queries. The Mountain/Wilderness Rescue query demonstrated the largest percentage reduction, decreasing from 30.984 milliseconds to 0.494 milliseconds. The unfiltered query did show a reduction in average retrieval time, but the improvement cannot necessarily be attributed to the compound index because the query continued to examine the same number of documents. Variations in caching and available system resources may also influence the measured retrieval times.</p>
-<p>MongoDB was examining thousands of documents to meet the filtering and sorting requirements of the queries prior to the introduction of the compound index, but after the index was introduced, the number of documents examined was reduced to the number of records matching the respective rescue criteria. While the sorting operations were still required for the filtered queries, the database was able to significantly reduce the number of documents examined to identify matching records prior to completing the operations making them more efficient. These results demonstrate the importance of selecting indexes based on the actual query patterns of an application rather than assuming that the existence of an index will improve every database operation. In addition, the database-side aggregation was also able to help reduce the number of results required to generate the breed distribution chart including on the unfiltered dataset. For the unfiltered dataset, the aggregation pipeline returned 817 breed groups representing all 10,000 animal outcome records which is a 91.83% reduction in the number of results returned compared to retrieving each individual document for the same calculation. While the reduction does show an improvement in the amount of data required by the application, it does not represent a measured reduction in network bandwidth or aggregation execution time. Likewise, the query benchmark results represent document retrieval performance rather than the complete response time of the dashboard, which also includes record counting, aggregation, and visualization operations.</p>
-<h3>Course Outcome Alignment and Plan Updates</h3>
-<p>The completed enhancement successfully addresses the primary outcomes three, four, and five while also supporting outcome two through the documentation and communication of the performance results and outcome one through reproducible development resources and the instructor feedback and evaluation process.</p>
-<p>Outcome three focuses on designing and evaluating computing solutions using appropriate computer science practices while managing the trade-offs associated with design decisions. The implementation of database-side pagination, deterministic sorting, validated filtering, and workload-specific indexing required me to evaluate different approaches to accessing information and determine which approaches were most appropriate for the application&#x27;s requirements. Additionally, establishing the baseline performance measurements and comparing them to the implementation measurements also demonstrated my ability to evaluate the effectiveness of those decisions using measurable evidence. Considering the trade-offs associated with index maintenance, storage requirements, and offset-based pagination also helped to further demonstrate my understanding of the implications of database design decisions.</p>
-<p>Outcome four focuses on applying well-founded and innovative techniques, skills, and tools to implement computing solutions that accomplish specific goals. I was able to demonstrate the goals of the outcome and my ability to apply database development techniques to improve an existing application through my implementation of MongoDB aggregation pipelines, compound indexing, validated database operations, and the integration of those capabilities into an interactive dashboard. Those improvements not only expanded the capabilities of the original application, but also improved how it accesses, manipulates, and presents information to its intended users. Additionally, the development of automated unit and integration tests also demonstrated my ability to utilize appropriate tools and techniques to evaluate the reliability and correctness of the implemented solutions supporting my professional goals in both DevOps and Software Quality Engineering.</p>
-<p>Outcome Five focuses on developing a security mindset that anticipates potential exploits, identifies vulnerabilities, and addresses design flaws that could compromise the security of data and resources. This outcome is supported by how I was able to identify the risks associated with embedded database connection information, unrestricted query inputs, and potentially destructive bulk operations and then implement safeguards that improve the protection and integrity of the application&#x27;s data. I was able to demonstrate my ability to anticipate potential misuse and address security-related weaknesses within an existing design through the introduction of validated inputs, explicit record identifiers, controlled bulk operations, and sanitized error messages which were not present in the original application. While those improvements do not replace database authentication or authorization controls that would be necessary in a production environment, they do provide meaningful improvements to the application&#x27;s existing security practices.</p>
-<p>Finally, outcome two which focuses on designing, developing, and delivering professional-quality communications that are coherent, technically sound, and well adapted is supported through the documentation and communication of technical decisions, benchmark results, testing procedures, and identified limitations. Outcome one which focuses on employing strategies for building a collaborative environment was supported through the development and evaluation of the database enhancement. The reusable database module, repeatable testing procedures, environment configuration template, and professional repository documentation provide resources that can help other developers understand, evaluate, and maintain the application. While those improvements mostly support the maintainability and reproducibility of the application, they also help establish a technical foundation for future collaborative development. This outcome is further supported through the instructor feedback and evaluation process, which provided an opportunity to communicate technical decisions, evaluate the effectiveness of the implemented enhancements, and identify areas requiring further clarification. The feedback received was incorporated into the final artifact narrative and ePortfolio to more accurately communicate the enhancement&#x27;s accomplishments, limitations, and alignment with the course outcomes. Overall, the enhancement successfully addresses the primary outcomes I originally planned for it in my outcome-coverage plan with the addition of the database-side aggregation, more extensive safeguards for bulk operations, and the comprehensive automated testing process providing further evidence supporting those outcomes beyond what was initially planned. The remaining outcome requirements will continue to be addressed collectively through my other enhancements and professional self-assessment.</p>
-<h3>Learning and Problem-Solving Reflection</h3>
-<p>One of the most valuable lessons I learned throughout this enhancement was that implementing a commonly recommended database optimization does not necessarily guarantee an improvement in performance. When initially evaluating database-side pagination, I expected it to improve retrieval performance across all of the application&#x27;s queries because fewer records would need to be returned, but the baseline benchmark results revealed that pagination when not combined with an appropriate compound index actually increased the retrieval time for the original rescue queries. The best example of this was with the Mountain/Wilderness Rescue query’s average retrieval time which increased from 9.106 milliseconds with the original unbounded retrieval approach to 30.984 milliseconds when pagination and identifier-based sorting were introduced without the compound index. Examining MongoDB&#x27;s execution statistics helped me better understand how the database was examining records and led to the conclusion that a compound index was needed. After implementation, the average paginated retrieval time for that query decreased to 0.494 milliseconds. This reinforced the importance of understanding how a database executes queries and using measurable results to guide optimization decisions rather than relying solely on theoretical expectations.</p>
-<p>The performance evaluation for the database and application also helped me to better understand the trade-offs associated with database optimization. While the compound index significantly improved the performance of the filtered rescue queries, indexes require additional storage and introduce maintenance overhead when records are created, modified, or deleted. In addition, offset-based pagination may become less efficient when accessing records at increasingly large offsets. After evaluating different pagination offsets, I addressed the concern by introducing a maximum supported pagination offset, although cursor-based pagination could be considered for future improvements involving substantially larger datasets. Evaluating these considerations helped me to recognize that an effective database solution involves more than simply implementing the fastest approach for a particular operation. It requires evaluating the broader requirements of the application and determining whether the benefits of a design decision justify its associated costs and limitations.</p>
-<p>Another challenge I encountered involved the improvement of the security and validation of database operations without negatively affecting the original dataset or functionality. While examining the dataset, I discovered that some animal identifiers were associated with multiple outcome records and that the dataset contained missing values and a record with a negative calculated age. This helped me to realize that assumptions about data quality and uniqueness can introduce unintended problems when developing database solutions, especially when using a specific dataset to benchmark and evaluate solutions means it cannot be changed. Rather than modifying or removing existing records simply because they did not conform to the new validation requirements, I preserved the original data while introducing stricter validation for newly supplied or modified field values. I then also used MongoDB&#x27;s unique document identifier for single-record modifications instead of assuming that the animal identifier was unique. Implementing this process helped strengthen my understanding of the importance of maintaining data integrity and considering compatibility with existing information when implementing new database requirements.</p>
-<p>Once I had finally implemented my database operation updates, I moved on to integrating the enhanced database functionality into the existing dashboard which presented additional challenges. The original application relied on having the entire matching dataset available within the dashboard, so moving pagination, sorting, filtering, and aggregation into MongoDB required changes to how the dashboard components interacted with one another. Specifically, I needed to determine how to ensure that the breed distribution chart continued to represent the complete filtered dataset even though the data table displayed only a limited number of records. Implementing the database-side aggregation provided a viable solution that didn’t require the dashboard to retrieve every matching document. I then also replaced the original unrestricted client-side filtering with dedicated validated database filter controls. This was an intentional design trade-off that reduced the flexibility of filtering across arbitrary columns but provided greater control over the queries being executed against the database. These changes and trade-offs helped reinforce the importance of understanding how modifying one component of an application can affect others and the overall user experience.</p>
-<p>The testing process throughout this enhancement was another valuable learning experience. Developing both unit and integration tests helped me better understand the differences between verifying individual application behaviors and verifying how those behaviors interact with an actual database. One example of the importance of integration testing occurred when an additional animal type filter did not correctly restrict the paginated results. Although the filter composition functionality had been implemented, testing against the live database revealed that the expected filtering behavior was not being applied correctly during retrieval. This issue really reinforced the importance of verifying how individual components interact rather than assuming that successfully testing each component independently guarantees the correctness of the overall solution. If I had only tested each component independently, I might never have discovered that the database operation was failing to pull the correct results or even potentially implemented destructive database operations that could destroy incorrect records later in the implementation. By running both types of tests throughout my development process, I was able to catch the error and correct it before assuming the behavior was correct. Using isolated temporary test collections also allowed me to test the potentially destructive database operations without unnecessarily risking the original dataset. Finally, performing regression testing throughout the enhancement process further reinforced the importance of developing repeatable verification procedures and treating testing as an ongoing part of software development rather than an activity performed only after implementation is complete.</p>
-<p>While I experienced it a bit in the other enhancements too,  this enhancement really helped me recognize several limitations that would need to be considered if the application were adapted for a larger or production-based environment. Although the database module now provides additional safeguards against invalid or unintended operations, those safeguards would need to be supported by appropriate database authentication, authorization, and access control policies. Additionally, the separate record counting, retrieval, and aggregation operations do not guarantee that every result represents the same database state if records are being modified concurrently. This means that things like the  dashboard&#x27;s reuse of aggregation results during pagination and sorting also introduces the possibility of temporarily displaying outdated breed distributions if records are modified externally without changing the total matching record count or that certain records may no longer exist after the dashboard loads causing a misrepresentation of the data itself. Recognizing these limitations helped me better understand the importance of evaluating a solution within the context of its intended environment and identifying opportunities for future improvements without unnecessarily expanding the scope of the current enhancement.</p>
-<p>Overall, enhancing the Animal Shelter Dashboard strengthened my understanding of database management, query optimization, data integrity, secure database programming, and software quality assurance. The enhanced artifact aligns well with my professional interests in DevOps Engineering and Software Quality Engineering, where secure configuration, reliable data operations, repeatable testing, and evidence-based performance evaluation are important aspects of software development and delivery. Including this artifact in my ePortfolio provides a valuable example of my ability to improve an existing database-driven application while preserving its intended functionality and effectively managing the trade-offs associated with those improvements.</p>
-<p>The instructor feedback received for this enhancement reinforced the effectiveness of the implemented database optimizations, security improvements, automated testing procedures, and performance benchmarking. No additional technical implementation changes were requested, but the feedback identified an opportunity to more clearly distinguish the maintainability improvements from the collaborative practices associated with Course Outcome One. The provided feedback has been addressed through updates to this narrative document during the preparation of the final ePortfolio by clarifying the course outcome alignment and expanding the professional repository documentation. The repository documentation now provides more detailed explanations of the database architecture, benchmarking methodology, security and data integrity improvements, testing procedures, and associated design trade-offs. The original application and enhanced artifact have been packaged into separate downloadable archives to ensure the technical files remained consistent with the completed coursework.</p></section><section id="resources"><h2>Project Resources</h2><ul class="resource-list"><li><a href="https://github.com/rtpurtha384/CS499-Databases/tree/baseline-v1.0">Browse pre-enhancement baseline</a></li><li><a href="https://github.com/rtpurtha384/CS499-Databases/tree/enhancement-v1.0">Browse reviewed enhanced source</a></li><li><a href="https://github.com/rtpurtha384/CS499-Databases/compare/baseline-v1.0...enhancement-v1.0">Compare implementations</a></li><li><a href="https://github.com/rtpurtha384/CS499-Databases/tree/cs499-enhancement">Enhanced repository and README</a></li><li><a href="https://github.com/rtpurtha384/CS499-Databases/tree/cs499-enhancement/docs">Technical documentation</a></li><li><a href="../artifacts/databases-original.zip" download>Download original coursework ZIP</a></li><li><a href="../artifacts/databases-enhanced.zip" download>Download enhanced source ZIP</a></li><li><a href="../index.html#code-review">Watch the capstone code review</a></li></ul></section><p><a href="../index.html#enhancements">← Back to artifact enhancements</a></p></main><footer><div class="container"><p>CS 499 Computer Science ePortfolio</p></div></footer></body></html>
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Databases | CS 499 ePortfolio</title>
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="databases.css">
+    <script src="databases.js" defer></script>
+</head>
+
+<body>
+    <header>
+        <div class="container">
+            <p>Enhancement Three · Databases</p>
+            <h1>Grazioso Salvare Animal Shelter Dashboard</h1>
+            <p>Python · MongoDB · PyMongo · Dash · Automated Testing</p>
+        </div>
+    </header>
+    <nav aria-label="Main navigation">
+        <div class="container"><a href="../index.html">Home</a><a href="../index.html#code-review">Code Review</a><a
+                href="#comparison">Database Design</a><a href="#benchmarks">Benchmarks</a><a
+                href="#security">Security</a><a href="#testing">Testing</a><a href="#narrative">Narrative</a><a
+                href="#resources">Resources</a></div>
+    </nav>
+    <main class="container databases-page">
+        <section>
+            <h2>Project Overview</h2>
+            <p>Originally developed in April 2026 for CS 340, this interactive dashboard helps a fictional rescue
+                organization identify suitable dogs from animal shelter outcome records. The enhancement moves data
+                processing into MongoDB, strengthens database safeguards, and preserves the original dashboard workflow.
+            </p>
+            <div class="card-grid">
+                <div class="card metric"><strong>99.9%</strong>Initial table retrieval reduction (10,000 to 10 records)
+                </div>
+                <div class="card metric"><strong>98.41%</strong>Largest measured filtered retrieval time reduction</div>
+                <div class="card metric"><strong>880</strong>Passing automated tests</div>
+            </div>
+        </section>
+        <section id="comparison">
+            <h2>Original vs. Enhanced Database Design</h2>
+            <div class="card-grid">
+                <div class="card">
+                    <h3>Original processing</h3>
+                    <div class="db-flow">
+                        <div>MongoDB<br>All matching records</div><span aria-hidden="true">↓</span>
+                        <div>Python CRUD module<br>Unbounded retrieval</div><span aria-hidden="true">↓</span>
+                        <div>Dash dashboard<br>Local filtering, sorting, pagination and breed counts</div>
+                    </div>
+                    <p>Initial unfiltered table retrieval: 10,000 documents.</p>
+                </div>
+                <div class="card">
+                    <h3>Enhanced processing</h3>
+                    <div class="db-flow">
+                        <div>Dash dashboard<br>Validated filter and page controls</div><span aria-hidden="true">↓</span>
+                        <div>Python CRUD module<br>Validated queries and bounded requests</div><span
+                            aria-hidden="true">↓</span>
+                        <div>MongoDB<br>Compound index and database-side processing</div><span
+                            aria-hidden="true">↓</span>
+                        <div>Page records · Total count · Breed aggregation</div>
+                    </div>
+                    <p>Initial table retrieval: 10 documents; chart covers all matching records.</p>
+                </div>
+            </div>
+            <h3>Workload-specific compound index</h3>
+            <div class="db-index">
+                <code>animal_type</code><code>sex_upon_outcome</code><code>breed</code><code>age_upon_outcome_in_weeks</code>
+            </div>
+            <p>The index targets the original rescue selection criteria. Deterministic identifier sorting remains
+                necessary for the benchmarked filtered queries.</p>
+            <h3>Aggregation independent of pagination</h3>
+            <p>MongoDB filters, groups, sorts and projects breed counts across the entire filtered dataset. The
+                unfiltered aggregation returns 817 groups instead of 10,000 individual records (91.83% fewer result
+                items, not a measured bandwidth or execution-time reduction).</p>
+        </section>
+        <section id="benchmarks">
+            <h2>Benchmark Analysis</h2>
+            <p>Historical measurements use the same 10,000-record dataset, a warm-up followed by ten timed retrievals, a
+                page size of ten and deterministic identifier sorting. The identifier index was present in both
+                configurations.</p>
+            <div class="card" id="explorer" hidden>
+                <h3>Interactive performance comparison</h3>
+                <div class="benchmark-controls"><label>Query workload<select id="workload">
+                            <option value="0">Unfiltered</option>
+                            <option value="1">Water Rescue</option>
+                            <option value="2" selected>Mountain/Wilderness Rescue</option>
+                            <option value="3">Disaster Rescue/Tracking</option>
+                        </select></label><label>Performance metric<select id="metric">
+                            <option value="time">Retrieval time</option>
+                            <option value="docs">Documents examined</option>
+                        </select></label></div>
+                <div aria-live="polite" aria-atomic="true">
+                    <p>Before compound indexing: <strong id="before-value"></strong></p>
+                    <div class="benchmark-track" aria-hidden="true">
+                        <div id="before-bar" class="benchmark-bar before"></div>
+                    </div>
+                    <p>After compound indexing: <strong id="after-value"></strong></p>
+                    <div class="benchmark-track" aria-hidden="true">
+                        <div id="after-bar" class="benchmark-bar after"></div>
+                    </div>
+                    <p id="result"></p>
+                    <p id="interpretation"></p>
+                </div>
+                <p>Linear bars are scaled to the larger selected value.</p>
+            </div>
+            <h3>Complete historical results</h3>
+            <div class="table-scroll" tabindex="0" role="region"
+                aria-label="Average Paginated Query Retrieval Time Before and After Compound Indexing">
+                <table>
+                    <caption>Average Paginated Query Retrieval Time Before and After Compound Indexing</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Query Workload</th>
+                            <th scope="col">Before Indexing (ms)</th>
+                            <th scope="col">After Indexing (ms)</th>
+                            <th scope="col">Reduction</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Unfiltered</td>
+                            <td>0.427</td>
+                            <td>0.271</td>
+                            <td>36.53%</td>
+                        </tr>
+                        <tr>
+                            <td>Water Rescue</td>
+                            <td>12.866</td>
+                            <td>0.407</td>
+                            <td>96.84%</td>
+                        </tr>
+                        <tr>
+                            <td>Mountain/Wilderness Rescue</td>
+                            <td>30.984</td>
+                            <td>0.494</td>
+                            <td>98.41%</td>
+                        </tr>
+                        <tr>
+                            <td>Disaster Rescue/Tracking</td>
+                            <td>23.466</td>
+                            <td>0.379</td>
+                            <td>98.38%</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="table-scroll" tabindex="0" role="region"
+                aria-label="Documents Examined Before and After Compound Indexing">
+                <table>
+                    <caption>Documents Examined Before and After Compound Indexing</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Query Workload</th>
+                            <th scope="col">Before Indexing</th>
+                            <th scope="col">After Indexing</th>
+                            <th scope="col">Reduction</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Unfiltered</td>
+                            <td>10</td>
+                            <td>10</td>
+                            <td>0.00%</td>
+                        </tr>
+                        <tr>
+                            <td>Water Rescue</td>
+                            <td>4,222</td>
+                            <td>17</td>
+                            <td>99.60%</td>
+                        </tr>
+                        <tr>
+                            <td>Mountain/Wilderness Rescue</td>
+                            <td>10,000</td>
+                            <td>5</td>
+                            <td>99.95%</td>
+                        </tr>
+                        <tr>
+                            <td>Disaster Rescue/Tracking</td>
+                            <td>10,000</td>
+                            <td>4</td>
+                            <td>99.96%</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <h3>Investigating a performance regression</h3>
+            <div class="db-flow progression">
+                <div>Original unbounded retrieval<br><strong>9.106 ms</strong></div><span aria-hidden="true">→</span>
+                <div>Pagination without compound index<br><strong>30.984 ms</strong></div><span
+                    aria-hidden="true">→</span>
+                <div>Pagination with compound index<br><strong>0.494 ms</strong></div>
+            </div>
+            <p>Mountain/Wilderness Rescue illustrates why optimization must be evaluated with execution statistics
+                rather than assumed effective. These are retrieval measurements, not complete dashboard response times.
+                The unfiltered timing improvement cannot necessarily be attributed to the compound index.</p>
+        </section>
+        <section id="security">
+            <h2>Security and Data Integrity</h2>
+            <div class="card-grid">
+                <div class="card">
+                    <h3>Validated operations</h3>
+                    <p>Restrict supported fields, operators, types and values. Single-record updates and deletions
+                        require a validated MongoDB document identifier.</p>
+                </div>
+                <div class="card">
+                    <h3>Controlled bulk operations</h3>
+                    <p>Separate methods require explicit confirmation, nonempty validated queries and a maximum of 100
+                        selected records.</p>
+                </div>
+                <div class="card">
+                    <h3>Configuration and reliability</h3>
+                    <p>The enhanced CRUD module uses environment-based configuration, sanitized errors and
+                        connection/resource management. Production authentication and authorization remain necessary.
+                    </p>
+                </div>
+            </div>
+        </section>
+        <section id="tradeoffs">
+            <h2>Design Trade-offs and Limitations</h2>
+            <div class="card-grid">
+                <div class="card">
+                    <h3>Index maintenance</h3>
+                    <p>Faster filtered retrieval comes with additional storage and write maintenance costs.</p>
+                </div>
+                <div class="card">
+                    <h3>Offset pagination</h3>
+                    <p>Bounded page sizes and offsets limit excessive requests; cursor pagination is a future option for
+                        larger datasets.</p>
+                </div>
+                <div class="card">
+                    <h3>Legacy data</h3>
+                    <p>Preserve existing duplicate animal identifiers, missing values and a negative calculated age
+                        while enforcing stricter validation on new or modified values.</p>
+                </div>
+                <div class="card">
+                    <h3>Filter flexibility</h3>
+                    <p>Dedicated validated controls reduce arbitrary column filtering in exchange for greater query
+                        control.</p>
+                </div>
+                <div class="card">
+                    <h3>Consistency</h3>
+                    <p>Separate counting, retrieval and aggregation do not guarantee a common snapshot. Reused
+                        aggregation results can become stale after external changes.</p>
+                </div>
+                <div class="card">
+                    <h3>Production readiness</h3>
+                    <p>Application safeguards complement, but do not replace, database authentication, authorization and
+                        access control.</p>
+                </div>
+            </div>
+        </section>
+        <section id="testing">
+            <h2>Testing and Verification</h2>
+            <div class="card-grid">
+                <div class="card metric"><strong>880</strong>Automated tests passed; zero failures, one dependency
+                    warning</div>
+                <div class="card metric"><strong>44/44</strong>Database verification checks passed</div>
+                <div class="card metric"><strong>13/13</strong>Manual dashboard checks passed</div>
+            </div>
+            <p>Historical evidence includes unit tests, live integration tests using isolated temporary collections,
+                regression checks and independent Python verification of aggregation results. The original dataset and
+                rescue criteria were preserved.</p>
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Final Enhancement Verification Results">
+                <table>
+                    <caption>Final Enhancement Verification Results</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Verification Category</th>
+                            <th scope="col">Result</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Automated unit and integration tests</td>
+                            <td>880 passed</td>
+                        </tr>
+                        <tr>
+                            <td>Automated test failures</td>
+                            <td>0</td>
+                        </tr>
+                        <tr>
+                            <td>Final database verification checks</td>
+                            <td>44 of 44 passed</td>
+                        </tr>
+                        <tr>
+                            <td>Manual dashboard verification checks</td>
+                            <td>13 of 13 passed</td>
+                        </tr>
+                        <tr>
+                            <td>Original animal outcome records retained</td>
+                            <td>10,000</td>
+                        </tr>
+                        <tr>
+                            <td>Original breed groups retained</td>
+                            <td>817</td>
+                        </tr>
+                        <tr>
+                            <td>Water Rescue matching records</td>
+                            <td>17</td>
+                        </tr>
+                        <tr>
+                            <td>Mountain/Wilderness Rescue matching records</td>
+                            <td>5</td>
+                        </tr>
+                        <tr>
+                            <td>Disaster Rescue/Tracking matching records</td>
+                            <td>4</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        <section id="outcomes">
+            <h2>Course Outcome Alignment</h2>
+            <p><strong>Primary outcomes 3, 4 and 5:</strong> evidence-based design evaluation, database implementation
+                and security-minded development.</p>
+            <p><strong>Supporting outcomes 1 and 2:</strong> reproducible development resources, instructor feedback and
+                professional communication of technical decisions. Documentation supports future collaboration rather
+                than independently proving team development.</p>
+        </section>
+        <section id="narrative">
+            <h2>Enhancement Narrative</h2>
+            <p>
+                <a href="../documents/enhancement-three-narrative.docx"
+                class="resource-link" download>Download Word narrative</a>
+            </p>
+            <h3>Artifact Description</h3>
+            <p>The artifact selected for the Databases category is an interactive Animal Shelter Dashboard originally
+                developed in April 2026 for my CS 340 Client/Server Development course at Southern New Hampshire
+                University. The application was originally developed using Python, MongoDB, PyMongo, and Dash within a
+                Jupyter Notebook environment for a fictional client, Grazioso Salvare. The purpose of the application
+                was to provide the client with a simple dashboard that could access, filter, and visualize animal
+                shelter records to help identify dogs that may be suitable for different types of rescue operations. The
+                original application consisted of a reusable Python CRUD module which communicated with the MongoDB
+                database and an interactive dashboard that allowed users to view animal records, apply predefined rescue
+                criteria, and visualize breed distributions and geographic locations. The original application
+                successfully accomplished its intended purpose, but contained several opportunities to improve the
+                security, efficiency, reliability, and scalability of its database operations.</p>
+            <h3>Selection Rationale and Completed Enhancement</h3>
+            <p>This artifact was selected because it provides an opportunity to demonstrate my abilities to evaluate an
+                existing database-driven application, identify potential weaknesses within its design and
+                implementation, and develop solutions that improve its overall performance, security, and reliability.
+                The original application provided a functional foundation for the application to interact with a MongoDB
+                database, but its approach to retrieving, processing, and modifying data was not necessarily appropriate
+                for larger datasets or more security-conscious environments. By enhancing this artifact, I was able to
+                showcase and further develop my skills involving database management, query optimization, data
+                validation, secure software development, and automated testing while preserving the original purpose and
+                functionality of the application; all of which are particularly relevant to my professional interests in
+                DevOps Engineering and Software Quality Engineering.</p>
+            <p>One of the main enhancements to the artifact was improving how the CRUD module retrieves information from
+                the database. The original implementation retrieved all matching records from MongoDB before performing
+                pagination, sorting, and additional filtering within the dashboard itself. This resulted in unnecessary
+                retrieval of potentially large amounts of data when only a small portion of that data needed to be
+                displayed at any given time. The enhanced implementation uses database-side pagination, validated
+                filtering, and deterministic sorting within the Python CRUD module to address this concern. This allowed
+                for the enhanced dashboard to only retrieve the requested page of records while separately determining
+                the total number of records that match the selected criteria. In addition, there were restrictions
+                implemented for the maximum page size and pagination offset to prevent excessively large retrieval
+                requests. Since the original dataset contains 10,000 animal outcome records, the enhanced dashboard was
+                designed to retrieve only 10 documents for its initial table display, representing a 99.9% reduction in
+                the number of documents retrieved for that operation.</p>
+            <p>To further improve the database retrieval efficiency, a compound MongoDB index was implemented based on
+                the existing rescue query patterns of the application. The index incorporates the animal type, sex upon
+                outcome, breed, and age in weeks fields used by the original rescue selection criteria. Rather than
+                creating indexes for every available field within the database, the fields were selected based on the
+                application’s actual query requirements and then evaluated for effectiveness through comparative
+                benchmarking. Database-side aggregation was also implemented to improve how the application calculates
+                breed distributions for the chart located at the bottom of the dashboard. Instead of retrieving every
+                matching animal record and calculating the distribution within the dashboard itself, the MongoDB
+                aggregation pipeline will filter, group, sort, and return calculated breed counts to the dashboard to be
+                displayed. This allows the breed distribution chart to accurately represent the entire filtered dataset
+                independently of the limited number of records displayed within the data table.</p>
+            <p>Another major focus of the enhancement involved improving the security and reliability of the database
+                operations. The original CRUD module allowed for the update and delete operations to affect multiple
+                documents based on a supplied query. This introduced the possibility of unintentionally modifying or
+                deleting records. To address this, single-record update and delete operations that require a validated
+                MongoDB document identifier were implemented to replace the old methods. The ability to perform bulk
+                operations was then preserved through separately named methods that require explicit confirmation,
+                nonempty validated queries, and a maximum of 100 selected records per operation. Additional validation
+                was then introduced to restrict supported database fields, query operators, data types, and acceptable
+                values. The embedded database connection configuration was also replaced with environment-based
+                configuration, and improvements were introduced to provide more consistent database connection
+                verification, resource management, and error handling.</p>
+            <p>Once the database functionality was enhanced, it was integrated into the existing dashboard preserving
+                its original layout, rescue selection criteria, breed distribution chart, and geographic mapping
+                functionality. Additional database filter controls, configurable page sizes, and improved reset
+                functionality were implemented to support the enhanced retrieval methods. Together, these improvements
+                showcased my ability to develop database solutions that address performance, security, data integrity,
+                and usability concerns without unnecessarily redesigning an existing application.</p>
+            <h3>Verification and Correctness Evidence</h3>
+            <p>An important aspect of this enhancement was ensuring that none of the changes made to the artifact’s
+                database operations negatively affected the original dataset or application functionality. To ensure
+                this, automated unit and integration tests were developed and executed throughout the enhancement
+                process. The unit tests focused on verifying individual behaviors such as field and query validation,
+                pagination boundaries, sorting instructions, database error handling, and safeguards associated with
+                single-record and bulk operations. The integration tests focused on verifying how those operations
+                behaved when interacting with an actual MongoDB database, including the creation, retrieval,
+                modification, deletion, and aggregation of records. The integration tests were completed using isolated
+                temporary collections within a separate test database to reduce the risk of unintentionally modifying
+                the original dataset during testing. This method allowed for potentially destructive operations to be
+                tested without affecting the original animal shelter records.</p>
+            <p>Regression testing was performed alongside the unit and integration testing throughout the enhancement
+                process to verify that newly implemented functionality did not introduce unexpected issues within
+                previously completed components. The final automated regression test execution resulted in 880 passing
+                tests with no test failures and one dependency-related deprecation warning. Additional database
+                verification and manual dashboard testing were performed to confirm the correctness of the completed
+                enhancement.</p>
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Final Enhancement Verification Results">
+                <table>
+                    <caption>Final Enhancement Verification Results</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Verification Category</th>
+                            <th scope="col">Result</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Automated unit and integration tests</td>
+                            <td>880 passed</td>
+                        </tr>
+                        <tr>
+                            <td>Automated test failures</td>
+                            <td>0</td>
+                        </tr>
+                        <tr>
+                            <td>Final database verification checks</td>
+                            <td>44 of 44 passed</td>
+                        </tr>
+                        <tr>
+                            <td>Manual dashboard verification checks</td>
+                            <td>13 of 13 passed</td>
+                        </tr>
+                        <tr>
+                            <td>Original animal outcome records retained</td>
+                            <td>10,000</td>
+                        </tr>
+                        <tr>
+                            <td>Original breed groups retained</td>
+                            <td>817</td>
+                        </tr>
+                        <tr>
+                            <td>Water Rescue matching records</td>
+                            <td>17</td>
+                        </tr>
+                        <tr>
+                            <td>Mountain/Wilderness Rescue matching records</td>
+                            <td>5</td>
+                        </tr>
+                        <tr>
+                            <td>Disaster Rescue/Tracking matching records</td>
+                            <td>4</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p>The final verification process confirmed that the expected record counts, known legacy data
+                characteristics, original rescue selection criteria, and expected query results were preserved
+                throughout the enhancement. Manual dashboard testing was used to confirm that the pagination, sorting,
+                additional filtering, chart accuracy, geographic mapping, and reset functionality operated as intended.
+                The accuracy of the MongoDB aggregation results was verified by comparing them against an independent
+                calculation performed using Python. In addition to verifying correct functionality within the enhanced
+                artifact, these verification results demonstrate my ability to implement database solutions while also
+                applying software quality assurance practices to evaluate their correctness, reliability, and potential
+                regression risks.</p>
+            <h3>Benchmark Method and Results</h3>
+            <p>To best evaluate the effectiveness of the database performance enhancements, baseline performance
+                measurements were established using the original dataset of 10,000 animal outcome records before
+                introducing the compound index. The benchmarking process evaluated four representative query workloads
+                consisting of an unfiltered retrieval query and the three original rescue selection queries. Both
+                unbounded and paginated retrieval operations were evaluated to better understand the effects of changing
+                the application&#x27;s retrieval strategy. The benchmarking procedures were repeated after the compound
+                index was implemented to provide a more consistent basis for comparison.</p>
+            <p>Each workload in the benchmarking included an initial warm-up retrieval followed by ten timed retrieval
+                operations, with the average retrieval time calculated from those operations. The paginated workloads
+                used a page size of ten records and deterministic sorting based on the MongoDB document identifier.
+                MongoDB&#x27;s execution statistics were also collected using its explain functionality to evaluate the
+                number of documents and index keys examined, execution time, and query execution stages. This
+                methodology allowed for both the observed retrieval performance and the underlying database operations
+                responsible for that performance to be effectively evaluated. The measurements in the table represent
+                average first-page document retrieval times across ten benchmark runs before and after the introduction
+                of the compound index while the original MongoDB identifier index was present during both benchmark
+                configurations.</p>
+            <div class="table-scroll" tabindex="0" role="region"
+                aria-label="Average Paginated Query Retrieval Time Before and After Compound Indexing">
+                <table>
+                    <caption>Average Paginated Query Retrieval Time Before and After Compound Indexing</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Query Workload</th>
+                            <th scope="col">Before Indexing (ms)</th>
+                            <th scope="col">After Indexing (ms)</th>
+                            <th scope="col">Reduction</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Unfiltered</td>
+                            <td>0.427</td>
+                            <td>0.271</td>
+                            <td>36.53%</td>
+                        </tr>
+                        <tr>
+                            <td>Water Rescue</td>
+                            <td>12.866</td>
+                            <td>0.407</td>
+                            <td>96.84%</td>
+                        </tr>
+                        <tr>
+                            <td>Mountain/Wilderness Rescue</td>
+                            <td>30.984</td>
+                            <td>0.494</td>
+                            <td>98.41%</td>
+                        </tr>
+                        <tr>
+                            <td>Disaster Rescue/Tracking</td>
+                            <td>23.466</td>
+                            <td>0.379</td>
+                            <td>98.38%</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="table-scroll" tabindex="0" role="region"
+                aria-label="Documents Examined Before and After Compound Indexing">
+                <table>
+                    <caption>Documents Examined Before and After Compound Indexing</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Query Workload</th>
+                            <th scope="col">Before Indexing</th>
+                            <th scope="col">After Indexing</th>
+                            <th scope="col">Reduction</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Unfiltered</td>
+                            <td>10</td>
+                            <td>10</td>
+                            <td>0.00%</td>
+                        </tr>
+                        <tr>
+                            <td>Water Rescue</td>
+                            <td>4,222</td>
+                            <td>17</td>
+                            <td>99.60%</td>
+                        </tr>
+                        <tr>
+                            <td>Mountain/Wilderness Rescue</td>
+                            <td>10,000</td>
+                            <td>5</td>
+                            <td>99.95%</td>
+                        </tr>
+                        <tr>
+                            <td>Disaster Rescue/Tracking</td>
+                            <td>10,000</td>
+                            <td>4</td>
+                            <td>99.96%</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p>The introduction of the compound index led to significant improvements in the average retrieval times of
+                the original rescue queries. The Mountain/Wilderness Rescue query demonstrated the largest percentage
+                reduction, decreasing from 30.984 milliseconds to 0.494 milliseconds. The unfiltered query did show a
+                reduction in average retrieval time, but the improvement cannot necessarily be attributed to the
+                compound index because the query continued to examine the same number of documents. Variations in
+                caching and available system resources may also influence the measured retrieval times.</p>
+            <p>MongoDB was examining thousands of documents to meet the filtering and sorting requirements of the
+                queries prior to the introduction of the compound index, but after the index was introduced, the number
+                of documents examined was reduced to the number of records matching the respective rescue criteria.
+                While the sorting operations were still required for the filtered queries, the database was able to
+                significantly reduce the number of documents examined to identify matching records prior to completing
+                the operations making them more efficient. These results demonstrate the importance of selecting indexes
+                based on the actual query patterns of an application rather than assuming that the existence of an index
+                will improve every database operation. In addition, the database-side aggregation was also able to help
+                reduce the number of results required to generate the breed distribution chart including on the
+                unfiltered dataset. For the unfiltered dataset, the aggregation pipeline returned 817 breed groups
+                representing all 10,000 animal outcome records which is a 91.83% reduction in the number of results
+                returned compared to retrieving each individual document for the same calculation. While the reduction
+                does show an improvement in the amount of data required by the application, it does not represent a
+                measured reduction in network bandwidth or aggregation execution time. Likewise, the query benchmark
+                results represent document retrieval performance rather than the complete response time of the
+                dashboard, which also includes record counting, aggregation, and visualization operations.</p>
+            <h3>Course Outcome Alignment and Plan Updates</h3>
+            <p>The completed enhancement successfully addresses the primary outcomes three, four, and five while also
+                supporting outcome two through the documentation and communication of the performance results and
+                outcome one through reproducible development resources and the instructor feedback and evaluation
+                process.</p>
+            <p>Outcome three focuses on designing and evaluating computing solutions using appropriate computer science
+                practices while managing the trade-offs associated with design decisions. The implementation of
+                database-side pagination, deterministic sorting, validated filtering, and workload-specific indexing
+                required me to evaluate different approaches to accessing information and determine which approaches
+                were most appropriate for the application&#x27;s requirements. Additionally, establishing the baseline
+                performance measurements and comparing them to the implementation measurements also demonstrated my
+                ability to evaluate the effectiveness of those decisions using measurable evidence. Considering the
+                trade-offs associated with index maintenance, storage requirements, and offset-based pagination also
+                helped to further demonstrate my understanding of the implications of database design decisions.</p>
+            <p>Outcome four focuses on applying well-founded and innovative techniques, skills, and tools to implement
+                computing solutions that accomplish specific goals. I was able to demonstrate the goals of the outcome
+                and my ability to apply database development techniques to improve an existing application through my
+                implementation of MongoDB aggregation pipelines, compound indexing, validated database operations, and
+                the integration of those capabilities into an interactive dashboard. Those improvements not only
+                expanded the capabilities of the original application, but also improved how it accesses, manipulates,
+                and presents information to its intended users. Additionally, the development of automated unit and
+                integration tests also demonstrated my ability to utilize appropriate tools and techniques to evaluate
+                the reliability and correctness of the implemented solutions supporting my professional goals in both
+                DevOps and Software Quality Engineering.</p>
+            <p>Outcome Five focuses on developing a security mindset that anticipates potential exploits, identifies
+                vulnerabilities, and addresses design flaws that could compromise the security of data and resources.
+                This outcome is supported by how I was able to identify the risks associated with embedded database
+                connection information, unrestricted query inputs, and potentially destructive bulk operations and then
+                implement safeguards that improve the protection and integrity of the application&#x27;s data. I was
+                able to demonstrate my ability to anticipate potential misuse and address security-related weaknesses
+                within an existing design through the introduction of validated inputs, explicit record identifiers,
+                controlled bulk operations, and sanitized error messages which were not present in the original
+                application. While those improvements do not replace database authentication or authorization controls
+                that would be necessary in a production environment, they do provide meaningful improvements to the
+                application&#x27;s existing security practices.</p>
+            <p>Finally, outcome two which focuses on designing, developing, and delivering professional-quality
+                communications that are coherent, technically sound, and well adapted is supported through the
+                documentation and communication of technical decisions, benchmark results, testing procedures, and
+                identified limitations. Outcome one which focuses on employing strategies for building a collaborative
+                environment was supported through the development and evaluation of the database enhancement. The
+                reusable database module, repeatable testing procedures, environment configuration template, and
+                professional repository documentation provide resources that can help other developers understand,
+                evaluate, and maintain the application. While those improvements mostly support the maintainability and
+                reproducibility of the application, they also help establish a technical foundation for future
+                collaborative development. This outcome is further supported through the instructor feedback and
+                evaluation process, which provided an opportunity to communicate technical decisions, evaluate the
+                effectiveness of the implemented enhancements, and identify areas requiring further clarification. The
+                feedback received was incorporated into the final artifact narrative and ePortfolio to more accurately
+                communicate the enhancement&#x27;s accomplishments, limitations, and alignment with the course outcomes.
+                Overall, the enhancement successfully addresses the primary outcomes I originally planned for it in my
+                outcome-coverage plan with the addition of the database-side aggregation, more extensive safeguards for
+                bulk operations, and the comprehensive automated testing process providing further evidence supporting
+                those outcomes beyond what was initially planned. The remaining outcome requirements will continue to be
+                addressed collectively through my other enhancements and professional self-assessment.</p>
+            <h3>Learning and Problem-Solving Reflection</h3>
+            <p>One of the most valuable lessons I learned throughout this enhancement was that implementing a commonly
+                recommended database optimization does not necessarily guarantee an improvement in performance. When
+                initially evaluating database-side pagination, I expected it to improve retrieval performance across all
+                of the application&#x27;s queries because fewer records would need to be returned, but the baseline
+                benchmark results revealed that pagination when not combined with an appropriate compound index actually
+                increased the retrieval time for the original rescue queries. The best example of this was with the
+                Mountain/Wilderness Rescue query’s average retrieval time which increased from 9.106 milliseconds with
+                the original unbounded retrieval approach to 30.984 milliseconds when pagination and identifier-based
+                sorting were introduced without the compound index. Examining MongoDB&#x27;s execution statistics helped
+                me better understand how the database was examining records and led to the conclusion that a compound
+                index was needed. After implementation, the average paginated retrieval time for that query decreased to
+                0.494 milliseconds. This reinforced the importance of understanding how a database executes queries and
+                using measurable results to guide optimization decisions rather than relying solely on theoretical
+                expectations.</p>
+            <p>The performance evaluation for the database and application also helped me to better understand the
+                trade-offs associated with database optimization. While the compound index significantly improved the
+                performance of the filtered rescue queries, indexes require additional storage and introduce maintenance
+                overhead when records are created, modified, or deleted. In addition, offset-based pagination may become
+                less efficient when accessing records at increasingly large offsets. After evaluating different
+                pagination offsets, I addressed the concern by introducing a maximum supported pagination offset,
+                although cursor-based pagination could be considered for future improvements involving substantially
+                larger datasets. Evaluating these considerations helped me to recognize that an effective database
+                solution involves more than simply implementing the fastest approach for a particular operation. It
+                requires evaluating the broader requirements of the application and determining whether the benefits of
+                a design decision justify its associated costs and limitations.</p>
+            <p>Another challenge I encountered involved the improvement of the security and validation of database
+                operations without negatively affecting the original dataset or functionality. While examining the
+                dataset, I discovered that some animal identifiers were associated with multiple outcome records and
+                that the dataset contained missing values and a record with a negative calculated age. This helped me to
+                realize that assumptions about data quality and uniqueness can introduce unintended problems when
+                developing database solutions, especially when using a specific dataset to benchmark and evaluate
+                solutions means it cannot be changed. Rather than modifying or removing existing records simply because
+                they did not conform to the new validation requirements, I preserved the original data while introducing
+                stricter validation for newly supplied or modified field values. I then also used MongoDB&#x27;s unique
+                document identifier for single-record modifications instead of assuming that the animal identifier was
+                unique. Implementing this process helped strengthen my understanding of the importance of maintaining
+                data integrity and considering compatibility with existing information when implementing new database
+                requirements.</p>
+            <p>Once I had finally implemented my database operation updates, I moved on to integrating the enhanced
+                database functionality into the existing dashboard which presented additional challenges. The original
+                application relied on having the entire matching dataset available within the dashboard, so moving
+                pagination, sorting, filtering, and aggregation into MongoDB required changes to how the dashboard
+                components interacted with one another. Specifically, I needed to determine how to ensure that the breed
+                distribution chart continued to represent the complete filtered dataset even though the data table
+                displayed only a limited number of records. Implementing the database-side aggregation provided a viable
+                solution that didn’t require the dashboard to retrieve every matching document. I then also replaced the
+                original unrestricted client-side filtering with dedicated validated database filter controls. This was
+                an intentional design trade-off that reduced the flexibility of filtering across arbitrary columns but
+                provided greater control over the queries being executed against the database. These changes and
+                trade-offs helped reinforce the importance of understanding how modifying one component of an
+                application can affect others and the overall user experience.</p>
+            <p>The testing process throughout this enhancement was another valuable learning experience. Developing both
+                unit and integration tests helped me better understand the differences between verifying individual
+                application behaviors and verifying how those behaviors interact with an actual database. One example of
+                the importance of integration testing occurred when an additional animal type filter did not correctly
+                restrict the paginated results. Although the filter composition functionality had been implemented,
+                testing against the live database revealed that the expected filtering behavior was not being applied
+                correctly during retrieval. This issue really reinforced the importance of verifying how individual
+                components interact rather than assuming that successfully testing each component independently
+                guarantees the correctness of the overall solution. If I had only tested each component independently, I
+                might never have discovered that the database operation was failing to pull the correct results or even
+                potentially implemented destructive database operations that could destroy incorrect records later in
+                the implementation. By running both types of tests throughout my development process, I was able to
+                catch the error and correct it before assuming the behavior was correct. Using isolated temporary test
+                collections also allowed me to test the potentially destructive database operations without
+                unnecessarily risking the original dataset. Finally, performing regression testing throughout the
+                enhancement process further reinforced the importance of developing repeatable verification procedures
+                and treating testing as an ongoing part of software development rather than an activity performed only
+                after implementation is complete.</p>
+            <p>While I experienced it a bit in the other enhancements too, this enhancement really helped me recognize
+                several limitations that would need to be considered if the application were adapted for a larger or
+                production-based environment. Although the database module now provides additional safeguards against
+                invalid or unintended operations, those safeguards would need to be supported by appropriate database
+                authentication, authorization, and access control policies. Additionally, the separate record counting,
+                retrieval, and aggregation operations do not guarantee that every result represents the same database
+                state if records are being modified concurrently. This means that things like the dashboard&#x27;s reuse
+                of aggregation results during pagination and sorting also introduces the possibility of temporarily
+                displaying outdated breed distributions if records are modified externally without changing the total
+                matching record count or that certain records may no longer exist after the dashboard loads causing a
+                misrepresentation of the data itself. Recognizing these limitations helped me better understand the
+                importance of evaluating a solution within the context of its intended environment and identifying
+                opportunities for future improvements without unnecessarily expanding the scope of the current
+                enhancement.</p>
+            <p>Overall, enhancing the Animal Shelter Dashboard strengthened my understanding of database management,
+                query optimization, data integrity, secure database programming, and software quality assurance. The
+                enhanced artifact aligns well with my professional interests in DevOps Engineering and Software Quality
+                Engineering, where secure configuration, reliable data operations, repeatable testing, and
+                evidence-based performance evaluation are important aspects of software development and delivery.
+                Including this artifact in my ePortfolio provides a valuable example of my ability to improve an
+                existing database-driven application while preserving its intended functionality and effectively
+                managing the trade-offs associated with those improvements.</p>
+            <p>The instructor feedback received for this enhancement reinforced the effectiveness of the implemented
+                database optimizations, security improvements, automated testing procedures, and performance
+                benchmarking. No additional technical implementation changes were requested, but the feedback identified
+                an opportunity to more clearly distinguish the maintainability improvements from the collaborative
+                practices associated with Course Outcome One. The provided feedback has been addressed through updates
+                to this narrative document during the preparation of the final ePortfolio by clarifying the course
+                outcome alignment and expanding the professional repository documentation. The repository documentation
+                now provides more detailed explanations of the database architecture, benchmarking methodology, security
+                and data integrity improvements, testing procedures, and associated design trade-offs. The original
+                application and enhanced artifact have been packaged into separate downloadable archives to ensure the
+                technical files remained consistent with the completed coursework.</p>
+        </section>
+        <section id="resources">
+            <h2>Project Resources</h2>
+            <ul class="resource-list">
+                <li><a href="https://github.com/rtpurtha384/CS499-Databases/tree/baseline-v1.0">Browse pre-enhancement
+                        baseline</a></li>
+                <li><a href="https://github.com/rtpurtha384/CS499-Databases/tree/enhancement-v1.0">Browse reviewed
+                        enhanced source</a></li>
+                <li><a href="https://github.com/rtpurtha384/CS499-Databases/compare/baseline-v1.0...enhancement-v1.0">Compare
+                        implementations</a></li>
+                <li><a href="https://github.com/rtpurtha384/CS499-Databases/tree/cs499-enhancement">Enhanced repository
+                        and README</a></li>
+                <li><a href="https://github.com/rtpurtha384/CS499-Databases/tree/cs499-enhancement/docs">Technical
+                        documentation</a></li>
+                <li><a href="../artifacts/databases-original.zip" download>Download original coursework ZIP</a></li>
+                <li><a href="../artifacts/databases-enhanced.zip" download>Download enhanced source ZIP</a></li>
+                <li><a href="../index.html#code-review">Watch the capstone code review</a></li>
+            </ul>
+        </section>
+        <p><a href="../index.html#enhancements">← Back to artifact enhancements</a></p>
+    </main>
+    <footer>
+        <div class="container">
+            <p>CS 499 Computer Science ePortfolio</p>
+        </div>
+    </footer>
+</body>
+
+</html>
