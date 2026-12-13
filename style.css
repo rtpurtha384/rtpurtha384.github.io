@@ -1,3 +1,14 @@
+/* Shared Black and Electric Blue theme */
+:root {
+    --color-black: #101114;
+    --color-electric-blue: #276EF1;
+    --color-light-blue: #DCE8FF;
+    --color-grey: #858B98;
+    --color-white: #FFFFFF;
+    /* Darker blue for normal-size text and white button labels (WCAG AA). */
+    --color-link: #1854C5;
+}
+
 
 * {
     box-sizing: border-box;
@@ -11,8 +22,8 @@ body {
     margin: 0;
     font-family: Arial, Helvetica, sans-serif;
     line-height: 1.6;
-    color: #243247;
-    background-color: #f4f6f9;
+    color: var(--color-black);
+    background-color: var(--color-light-blue);
 }
 
 .container {
@@ -22,8 +33,8 @@ body {
 }
 
 header {
-    background-color: #172b4d;
-    color: white;
+    background-color: var(--color-black);
+    color: var(--color-white);
     padding: 55px 0;
     text-align: center;
 }
@@ -33,7 +44,7 @@ header h1 {
 }
 
 nav {
-    background-color: #263f63;
+    background-color: var(--color-black);
     padding: 14px 0;
 }
 
@@ -45,7 +56,7 @@ nav .container {
 }
 
 nav a {
-    color: white;
+    color: var(--color-white);
     text-decoration: none;
     font-weight: bold;
 }
@@ -60,7 +71,7 @@ main {
 }
 
 section {
-    background-color: white;
+    background-color: var(--color-white);
     padding: 30px;
     margin-bottom: 25px;
     border-radius: 8px;
@@ -68,8 +79,8 @@ section {
 }
 
 h2 {
-    color: #172b4d;
-    border-bottom: 2px solid #dbe3ed;
+    color: var(--color-black);
+    border-bottom: 2px solid var(--color-light-blue);
     padding-bottom: 10px;
 }
 
@@ -83,18 +94,18 @@ h2 {
 
 .card {
     padding: 20px;
-    border: 1px solid #dbe3ed;
+    border: 1px solid var(--color-light-blue);
     border-radius: 8px;
-    background-color: #fafbfd;
+    background-color: var(--color-var(--color-white));
 }
 
 .card h3 {
-    color: #1e416d;
+    color: var(--color-link);
 }
 
 footer {
-    background-color: #172b4d;
-    color: white;
+    background-color: var(--color-black);
+    color: var(--color-white);
     padding: 20px 0;
     text-align: center;
 }
@@ -131,7 +142,7 @@ footer {
 }
 
 #code-review a {
-    color: #1e416d;
+    color: var(--color-link);
     font-weight: bold;
 }
 
@@ -141,19 +152,121 @@ footer {
 }
 
 /* Enhancement pages */
-main a { color: #1e416d; }
-a:focus-visible { outline: 3px solid #507eb0; outline-offset: 3px; }
-.resource-link { display: inline-block; padding: 10px 16px; background: #263f63; color: white; border-radius: 5px; text-decoration: none; font-weight: bold; }
-main a.resource-link { color: white; }
-.resource-link:hover { background: #172b4d; text-decoration: underline; }
+main a { color: var(--color-link); }
+a:focus-visible { outline: 3px solid var(--color-electric-blue); outline-offset: 3px; }
+.resource-link { display: inline-block; padding: 10px 16px; background: var(--color-black); color: var(--color-white); border-radius: 5px; text-decoration: none; font-weight: bold; }
+main a.resource-link { color: var(--color-white); }
+.resource-link:hover { background: var(--color-black); text-decoration: underline; }
 .metric { text-align: center; }
-.metric strong { display: block; font-size: 2rem; color: #172b4d; }
+.metric strong { display: block; font-size: 2rem; color: var(--color-black); }
 .table-scroll { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; }
-th, td { padding: 12px; border: 1px solid #dbe3ed; text-align: left; vertical-align: top; }
-thead th { background: #263f63; color: white; }
+th, td { padding: 12px; border: 1px solid var(--color-light-blue); text-align: left; vertical-align: top; }
+thead th { background: var(--color-black); color: var(--color-white); }
 .architecture-chain { display: grid; gap: 6px; text-align: center; }
-.architecture-chain span:not([aria-hidden]) { padding: 10px; border: 1px solid #dbe3ed; border-radius: 5px; background: white; }
+.architecture-chain span:not([aria-hidden]) { padding: 10px; border: 1px solid var(--color-light-blue); border-radius: 5px; background: var(--color-white); }
 .resource-list li { margin: 8px 0; }
 #narrative p { max-width: 85ch; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* Shared theme refinements */
+header { border-bottom: 1px solid var(--color-grey); }
+nav { border-bottom: 3px solid var(--color-electric-blue); }
+nav a:hover, nav a:focus-visible { color: var(--color-light-blue); }
+nav a:focus-visible { outline-color: var(--color-light-blue); }
+h2 { border-bottom-color: var(--color-electric-blue); }
+.card { border-top: 3px solid var(--color-electric-blue); }
+.metric { background: var(--color-light-blue); }
+.metric strong { color: var(--color-link); }
+.resource-link { background: var(--color-link); }
+.resource-link:hover { background: var(--color-black); }
+.architecture-chain span:not([aria-hidden]) { background: var(--color-light-blue); }
+#self-assessment p { max-width: 85ch; }
+#self-assessment h3 { margin-top: 1.8em; }
+[hidden] { display: none !important; }
+
+/* Personal Portfolio Branding */
+
+.portfolio-header h1 {
+    font-size: clamp(2.25rem, 5vw, 3.25rem);
+    line-height: 1.2;
+    margin: 0 0 12px;
+    letter-spacing: 0.02em;
+}
+
+.portfolio-header h1::before {
+    content: "";
+    display: block;
+    width: 60px;
+    height: 4px;
+    margin: 0 auto 20px;
+    background-color: var(--color-electric-blue);
+    border-radius: 2px;
+}
+
+.portfolio-subtitle {
+    color: var(--color-light-blue);
+    font-size: 1.4rem;
+    font-weight: bold;
+    margin: 8px 0;
+}
+
+.career-tagline {
+    color: var(--color-white);
+    font-size: 1.1rem;
+    margin: 12px 0;
+}
+
+.academic-affiliation {
+    color: var(--color-grey);
+    font-size: 0.95rem;
+    margin: 10px 0 0;
+}
+
+/* Enhancement Page Branding */
+
+.portfolio-brand {
+    display: inline-block;
+    color: var(--color-light-blue);
+    font-size: 1.05rem;
+    font-weight: bold;
+    text-decoration: none;
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+    border-bottom: 3px solid var(--color-electric-blue);
+}
+
+.portfolio-brand:hover,
+.portfolio-brand:focus-visible {
+    color: var(--color-white);
+    text-decoration: underline;
+}
+
+.project-header h1 {
+    font-size: clamp(1.8rem, 4vw, 2.5rem);
+    line-height: 1.25;
+}
+
+.project-header p {
+    color: var(--color-light-blue);
+}
+
+/* Responsive Branding */
+
+@media (max-width: 600px) {
+    .portfolio-subtitle {
+        font-size: 1.2rem;
+    }
+
+    .career-tagline {
+        font-size: 1rem;
+    }
+
+    .academic-affiliation {
+        font-size: 0.85rem;
+    }
+
+    .portfolio-brand {
+        font-size: 0.95rem;
+    }
+}
