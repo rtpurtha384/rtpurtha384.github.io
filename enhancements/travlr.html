@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Travlr Getaways full-stack engineering case study by Rick Purtha: MEAN stack architecture, REST API, testing, and authentication.">
+    <meta name="theme-color" content="#101114">
+    <title>Travlr Getaways | Rick Purtha</title>
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="case-study.css">
+    <link rel="stylesheet" href="additional-case-studies.css">
+</head>
+<body class="case-study">
+    <a class="case-skip" href="#main">Skip to content</a>
+    <header class="case-masthead">
+        <div class="container case-nav">
+            <a class="case-brand" href="../index.html"><span aria-hidden="true">RP</span> Rick Purtha</a>
+            <nav aria-label="Portfolio navigation">
+                <a href="../index.html#enhancements">Projects</a>
+                <a href="../index.html#skills">Skills</a>
+                <a href="../index.html#experience">Experience</a>
+                <a href="../index.html#about">About</a>
+                <a href="../index.html#contact">Contact</a>
+            </nav>
+            <a class="case-button case-outline" href="../documents/richard-purtha-resume.pdf" download>Résumé ↓</a>
+        </div>
+    </header>
+    <div class="case-hero">
+        <div class="container">
+            <a class="case-back" href="../index.html#enhancements">← All projects</a>
+            <p class="case-category">Full-stack development · Individual academic project</p>
+            <h1>Travlr Getaways</h1>
+            <p class="case-subtitle">MEAN Stack Travel Catalog and Trip Management</p>
+            <p class="case-lead">Built separate customer and administrative interfaces around a shared REST API, with persistent trip data, reusable components, authenticated writes, and an automated frontend test suite.</p>
+            <ul class="case-tech" aria-label="Technologies"><li>MongoDB</li><li>Express</li><li>Angular</li><li>Node.js</li><li>TypeScript</li><li>Handlebars</li><li>Vitest</li></ul>
+            <div class="case-actions">
+                <a class="case-button case-primary" href="#architecture">Explore architecture ↓</a>
+                <a class="case-button case-outline" href="#testing">Testing evidence ↓</a>
+            </div>
+            <div class="case-stats" aria-label="Selected engineering results">
+                <div class="case-stat"><strong>128</strong><span>Angular tests reported passing</span></div>
+                <div class="case-stat"><strong>12</strong><span>Frontend test specification files</span></div>
+                <div class="case-stat"><strong>7</strong><span>REST API method/path operations</span></div>
+            </div>
+            <p class="case-metric-note">Test results were reported in the final software design document; the specification and route counts were checked against the submitted source. Tests have not been independently rerun for this case study.</p>
+        </div>
+    </div>
+    <nav class="case-section-nav" aria-label="Case study sections">
+        <div class="container"><a href="#overview">Overview</a><a href="#architecture">Architecture</a><a href="#api">API design</a><a href="#security">Security</a><a href="#testing">Testing</a><a href="#tradeoffs">Limitations</a></div>
+    </nav>
+    <main id="main" class="container">
+        <section id="overview">
+            <h2>Project Overview</h2>
+            <p>Developed for CS 465 Full Stack Development at Southern New Hampshire University in 2026, Travlr Getaways is a travel catalog application for a fictional travel business. Customers can browse available trips, while a separate management interface supports creating, editing, and deleting trip records.</p>
+            <p>The project evolved from static HTML into a server-rendered website and an Angular single-page application (SPA), both backed by a shared database API. It demonstrates the integration of frontend development, server-side routing, data modeling, authentication, and testing. Reservation processing and payments are outside the implemented scope.</p>
+            <figure class="project-figure">
+                <img src="../images/travlr-trip-management.png" width="1917" height="972" alt="Travlr Getaways trip-management interface showing four trip cards after an updated trip was saved, with Add Trip and Edit Trip controls." loading="lazy">
+                <figcaption>Trip-management SPA after updating a trip. Screenshot from the final CS 465 software design document; the application was running locally.</figcaption>
+            </figure>
+        </section>
+        <section id="architecture">
+            <h2>System Architecture</h2>
+            <div class="interface-grid">
+                <div class="card"><h3>Customer website</h3><p>Express MVC routes and controllers retrieve trip data through the API and render Handlebars views with reusable layouts and partials.</p></div>
+                <div class="card"><h3>Trip-management SPA</h3><p>Angular components, reactive forms, services, and signals manage trip listings and edits without requiring full-page navigation.</p></div>
+            </div>
+            <div class="shared-layer"><strong>Shared Express REST API</strong><p>Trip and authentication endpoints · Request handling · JWT verification</p></div>
+            <div class="layer-connector" aria-hidden="true">↕</div>
+            <div class="shared-layer"><strong>Mongoose and MongoDB</strong><p>Trip and user schemas · Persistent records · Credential hashing</p></div>
+            <p>Both interfaces use the shared API, allowing each presentation layer to evolve without duplicating database access logic. The SPA introduces client-side state and authentication management that must remain consistent with server-side enforcement.</p>
+        </section>
+        <section id="api">
+            <h2>REST API and Data Management</h2>
+            <p>The API centralizes the trip data operations and account authentication. Public browsing is separate from authenticated trip modifications.</p>
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable REST API operations table">
+                <table>
+                    <thead><tr><th scope="col">Method</th><th scope="col">Endpoint</th><th scope="col">Purpose</th><th scope="col">Access</th></tr></thead>
+                    <tbody>
+                        <tr><td>GET</td><td><code>/api/trips</code></td><td>List trips</td><td>Public</td></tr>
+                        <tr><td>GET</td><td><code>/api/trips/:tripCode</code></td><td>Find a trip by code</td><td>Public</td></tr>
+                        <tr><td>POST</td><td><code>/api/trips</code></td><td>Create trip</td><td>JWT required</td></tr>
+                        <tr><td>PUT</td><td><code>/api/trips/:tripCode</code></td><td>Update trip</td><td>JWT required</td></tr>
+                        <tr><td>DELETE</td><td><code>/api/trips/:tripCode</code></td><td>Delete trip</td><td>JWT required</td></tr>
+                        <tr><td>POST</td><td><code>/api/register</code></td><td>Register account</td><td>Public</td></tr>
+                        <tr><td>POST</td><td><code>/api/login</code></td><td>Authenticate account</td><td>Public</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p>Trip changes are processed through controllers and Mongoose rather than direct database access from the browser. Reusable Angular services coordinate requests and display updated records.</p>
+        </section>
+        <section id="security">
+            <h2>Authentication and Security</h2>
+            <div class="card-grid">
+                <div class="card"><h3>Credential protection</h3><p>Passwords are hashed using PBKDF2 with SHA-512, random salts, and 210,000 iterations. Password checks use a timing-safe comparison.</p></div>
+                <div class="card"><h3>Authenticated requests</h3><p>One-hour JWTs signed using an environment-configured secret are verified on trip creation, modification, and deletion routes.</p></div>
+                <div class="card"><h3>Frontend safeguards</h3><p>Route guards, a scoped HTTP interceptor, form validation, and unauthorized-response handling coordinate the login and editing experience.</p></div>
+            </div>
+            <p><strong>Security boundary:</strong> The backend verifies authentication, but does not distinguish administrator roles. An authenticated user can perform trip writes. Client-side guards are not a substitute for server-side role authorization.</p>
+        </section>
+        <section id="testing">
+            <h2>Testing and Verification</h2>
+            <p>The final software design document reports 128 passing Angular automated tests. The submitted source contains 12 specification files with 128 test cases, covering the UI and shared frontend logic.</p>
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable Angular test coverage table">
+                <table>
+                    <thead><tr><th scope="col">Test area</th><th scope="col">Test cases in source</th></tr></thead>
+                    <tbody>
+                        <tr><td>Trip management components</td><td>30</td></tr>
+                        <tr><td>Authentication service, registration, and login</td><td>42</td></tr>
+                        <tr><td>JWT interceptor and route guard</td><td>34</td></tr>
+                        <tr><td>Trip data service</td><td>12</td></tr>
+                        <tr><td>Application shell and navigation</td><td>10</td></tr>
+                        <tr><th scope="row">Total</th><td><strong>128</strong></td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p>The project documentation also records Postman checks and browser-based verification of trip retrieval and updates, login and registration, and protected requests. Frontend tests provide important behavior and regression evidence, but do not establish complete backend, database, or production security coverage.</p>
+        </section>
+        <section id="tradeoffs">
+            <h2>Engineering Trade-offs and Next Steps</h2>
+            <div class="card-grid">
+                <div class="card"><h3>Separate interfaces</h3><p>A shared API decouples the customer and management experiences, at the cost of additional integration and configuration complexity.</p></div>
+                <div class="card"><h3>Production security</h3><p>Introduce server-enforced role authorization, stronger session handling, HTTPS, rate limiting, and explicit authorization tests before a production deployment.</p></div>
+                <div class="card"><h3>Data integrity and delivery</h3><p>Enforce trip-code uniqueness at the database level, externalize frontend API configuration, and extend automated testing into API integration and CI/CD pipelines.</p></div>
+            </div>
+            <p>This case study reflects the completed local academic application. It is not a live reservation service or a demonstrated production deployment.</p>
+        </section>
+        <section id="resources">
+            <h2>Project Evidence</h2>
+            <p>Evidence is drawn from the final December 2026 application source and software design document (version 3.0), including the original screenshot, API implementation, and test specifications.</p>
+            <p>The source and design document are not distributed from this public case study at present.</p>
+        </section>
+        <div class="case-end-links">
+            <a href="../index.html#enhancements">← Back to featured projects</a>
+            <a href="../experience.html">Professional automation experience →</a>
+        </div>
+    </main>
+    <footer class="case-footer">
+        <div class="container"><span>Rick Purtha · Indianapolis, IN</span><a href="../academic.html">Academic archive</a><a href="#main">Back to content ↑</a></div>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,32 @@
+/* Additional case study layouts, scoped to the existing professional theme. */
+.case-study .project-figure { margin: 24px 0 0; }
+.case-study .project-figure img { display: block; width: 100%; height: auto; border: 1px solid var(--case-line); border-radius: 8px; }
+.case-study .project-figure figcaption { color: var(--case-muted); font-size: .83rem; margin-top: 10px; }
+.case-study .interface-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
+.case-study .shared-layer { text-align: center; padding: 18px; border: 1px solid #c8d8f2; border-radius: 8px; background: #eef3fc; margin-top: 14px; }
+.case-study .shared-layer strong { color: var(--color-link); }
+.case-study .shared-layer p { margin: 4px auto 0; font-size: .91rem; }
+.case-study .layer-connector { text-align: center; font-size: 1.4rem; color: var(--color-link); margin-top: 8px; }
+.case-study .layer-connector + .shared-layer { margin-top: 5px; }
+.case-study .impact-panel { display: flex; align-items: center; gap: 24px; margin-top: 30px; padding: 20px 24px; border: 1px solid #373f4d; border-radius: 9px; background: #191c23; max-width: 780px; }
+.case-study .impact-panel > strong { color: #94b6ff; font-size: clamp(2rem,4vw,3rem); line-height: 1.12; letter-spacing: -.045em; white-space: nowrap; }
+.case-study .impact-panel p { color: #d0d7e3; font-size: .9rem; margin: 4px 0 0; }
+.case-study .career-list { border-left: 2px solid #d8e5fc; padding-left: 22px; }
+.case-study .career-list article { padding-bottom: 14px; }
+.case-study .career-list article:last-child { padding-bottom: 0; }
+.case-study .role-date { color: var(--case-muted); font-size: .86rem; margin: 0 0 5px; }
+.case-study .career-list h3, .case-study .work-example h3 { margin: 0 0 5px; }
+.case-study .career-list article p:last-child { margin: 0; }
+.case-study .work-example { margin-top: 17px; padding: 21px; background: #f8faff; border: 1px solid var(--case-line); border-left: 3px solid var(--color-electric-blue); border-radius: 8px; }
+.case-study .work-example dl { margin: 14px 0 0; }
+.case-study .work-example dl div { display: grid; grid-template-columns: 85px minmax(0,1fr); gap: 12px; }
+.case-study .work-example dl div + div { margin-top: 10px; }
+.case-study .work-example dt { font-weight: 700; color: var(--case-ink); }
+.case-study .work-example dd { margin: 0; }
+.case-study .evidence-limitation { font-size: .85rem; color: var(--case-muted); }
+@media (max-width: 650px) {
+    .case-study .interface-grid { grid-template-columns: 1fr; }
+    .case-study .impact-panel { flex-direction: column; align-items: flex-start; gap: 12px; padding: 18px; }
+    .case-study .work-example { padding: 15px; }
+    .case-study .work-example dl div { grid-template-columns: 1fr; gap: 2px; }
+}
