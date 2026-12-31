@@ -99,8 +99,11 @@ h3 { color: var(--black); font-size: 1.15rem; line-height: 1.35; margin-bottom: 
 .contact { background: var(--black); color: var(--white); padding: 46px 0; border-top: 3px solid var(--electric); }
 .contact h2 { color: var(--white); }
 .contact p { color: #b8c0ce; margin: 0; }
+.contact .contact-email { margin-top: 12px; overflow-wrap: anywhere; }
+.contact-email a { color: var(--light-blue); text-underline-offset: 3px; }
 .contact-grid { display: flex; align-items: center; justify-content: space-between; gap: 32px; }
-.contact .actions { margin-top: 0; }
+.contact .actions { margin-top: 0; flex-shrink: 0; max-width: 100%; }
+@media (min-width: 651px) { .contact .actions { max-width: 48%; } }
 footer { background: var(--black); color: #b8c0ce; border-top: 1px solid #303640; padding: 23px 0; font-size: .83rem; }
 .footer-wrap { display: flex; flex-wrap: wrap; gap: 12px 25px; }
 footer a { color: #dce8ff; }
