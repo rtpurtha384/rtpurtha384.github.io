@@ -1,47 +1,61 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Algorithms and Data Structures | Richard Purtha</title>
+    <meta name="description" content="Academic Advising Application — Algorithm and Data Structure Optimization. Engineering case study by Rick Purtha.">
+    <meta name="theme-color" content="#101114">
+    <title>Academic Advising Application | Rick Purtha</title>
     <link rel="stylesheet" href="../style.css">
     <link rel="stylesheet" href="algorithms.css">
     <script src="algorithms.js" defer></script>
+    <link rel="stylesheet" href="case-study.css">
 </head>
-
-<body>
-    <header class="project-header">
-        <div class="container">
-            <a class="portfolio-brand" href="../index.html">
-                Richard Purtha | ePortfolio
-            </a>
-            <p>Enhancement Two · Algorithms and Data Structures</p>
-            <h1>ABCU Advising Program</h1>
-            <p>C++ · AVL Trees · Visual Studio · Automated Testing · Benchmarking</p>
+<body class="case-study">
+    <a class="case-skip" href="#main">Skip to content</a>
+    <header class="case-masthead">
+        <div class="container case-nav">
+            <a class="case-brand" href="../index.html"><span aria-hidden="true">RP</span> Rick Purtha</a>
+            <nav aria-label="Portfolio navigation">
+                <a href="../index.html#enhancements">Projects</a>
+                <a href="../index.html#skills">Skills</a>
+                <a href="../index.html#experience">Experience</a>
+                <a href="../index.html#about">About</a>
+                <a href="../index.html#contact">Contact</a>
+            </nav>
+            <a class="case-button case-outline" href="../documents/richard-purtha-resume.pdf" download>Résumé ↓</a>
         </div>
     </header>
-    <nav aria-label="Main navigation">
-        <div class="container"><a href="../index.html">Home</a><a href="../index.html#code-review">Code Review</a><a
-                href="#comparison">Algorithm Design</a><a href="#benchmarks">Benchmarks</a><a
-                href="#testing">Testing</a><a href="#narrative">Narrative</a><a href="#resources">Resources</a></div>
+    <div class="case-hero">
+        <div class="container">
+            <a class="case-back" href="../index.html#enhancements">← All projects</a>
+            <p class="case-category">Algorithms &amp; data structures · Individual academic project</p>
+            <h1>Academic Advising Application</h1>
+            <p class="case-subtitle">Algorithm and Data Structure Optimization</p>
+            <p class="case-lead">Replaced an unbalanced binary search tree with a self-balancing AVL implementation and evaluated its performance and correctness under controlled workloads.</p>
+            <ul class="case-tech" aria-label="Technologies"><li>C++</li><li>AVL trees</li><li>Visual Studio</li><li>Automated testing</li><li>Benchmarking</li></ul>
+            <div class="case-actions">
+                <a class="case-button case-primary" href="https://github.com/rtpurtha384/CS499-Algorithms-and-Data-Structures/tree/enhancement-v1.0">View enhanced source ↗</a>
+                <a class="case-button case-outline" href="#resources">Project resources ↓</a>
+            </div>
+            <div class="case-stats" aria-label="Selected engineering results"><div class="case-stat"><strong>228.7×</strong><span>Search speedup</span></div><div class="case-stat"><strong>80.7×</strong><span>Insertion speedup</span></div><div class="case-stat"><strong>99.74%</strong><span>Tree height reduction (5,000 to 13)</span></div></div>
+            <p class="case-metric-note">Historical three-run averages for 5,000 sorted synthetic records, compared with a separate reference BST; not end-to-end application timing.</p>
+        </div>
+    </div>
+    <nav class="case-section-nav" aria-label="Case study sections">
+        <div class="container"><a href="#overview">Overview</a><a href="#comparison">Algorithm design</a><a href="#benchmarks">Benchmarks</a><a href="#testing">Testing</a><a href="#tradeoffs">Limitations</a><a href="#resources">Resources</a><a href="#narrative">Narrative</a></div>
     </nav>
-    <main class="container algorithms-page">
-        <section>
-            <h2>Project Overview</h2>
+    <main id="main" class="container algorithms-page">
+        <section id="overview">
+            <h2>Project Overview and Technical Challenge</h2>
             <p>Originally developed in December 2025 for CS 300, this C++ console application loads course records from
                 CSV, lists courses in ascending order, and retrieves courses and prerequisites. The capstone enhancement
                 replaces an unbalanced BST with a modular, self-balancing AVL tree while preserving the advising
                 workflow.</p>
-            <p>Historical three-run averages for 5,000 sorted synthetic records:</p>
-            <div class="card-grid">
-                <div class="card metric"><strong>228.7×</strong>Search speedup</div>
-                <div class="card metric"><strong>80.7×</strong>Insertion speedup</div>
-                <div class="card metric"><strong>99.74%</strong>Tree height reduction (5,000 to 13)</div>
-            </div>
+            <p>Sorted course data can cause an unbalanced search tree to degenerate into a linear chain. The solution needed to improve worst-case insertion, search, and deletion while preserving sorted traversal and the existing CSV-driven advising workflow.</p>
         </section>
         <section id="comparison">
-            <h2>Original vs. Enhanced Implementation</h2>
+            <h2>Algorithm Design and Implementation</h2>
             <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable comparison table">
                 <table>
                     <thead>
@@ -150,6 +164,7 @@
                     aria-hidden="true">↓</span><span>AVLTree.h / AVLTree.cpp — tree operations and balancing</span><span
                     aria-hidden="true">↓</span><span>Course.h — course record model</span></div>
         </section>
+
         <section id="benchmarks">
             <h2>Benchmark Analysis</h2>
             <p>Three Release runs compare a separate reference BST with the enhanced AVL using identical synthetic
@@ -294,12 +309,8 @@
                     </tbody>
                 </table>
             </div>
-            <h3>Engineering trade-offs and limitations</h3>
-            <p>For 5,000 randomized records, AVL insertion took 9.28 ms versus 7.69 ms for the BST, while search
-                improved from 83.88 ms to 67.05 ms. Balancing incurs overhead but prevents worst-case structural
-                degeneration. These timings are hardware-dependent, do not directly time the original application, and
-                exclude end-to-end CSV loading and key-comparison counts.</p>
         </section>
+
         <section id="testing">
             <h2>Testing and Verification</h2>
             <div class="card-grid">
@@ -322,17 +333,43 @@
             <p>Results are reported from the instructor-reviewed narrative and subsequent verification; no formal code
                 coverage percentage is claimed.</p>
         </section>
-        <section id="outcomes">
-            <h2>Course Outcome Alignment</h2>
-            <p>Outcome Three is the primary focus: algorithmic design and evaluation of trade-offs. Modular C++
-                implementation and repeatable verification support Outcome Four; technical communication supports
-                Outcome Two. Reproducible documentation supports Outcome One without implying team development. Outcome
-                Five receives limited supporting evidence, not comprehensive security analysis.</p>
+
+        <section id="tradeoffs">
+            <h2>Design Trade-offs and Limitations</h2>
+            <p>For 5,000 randomized records, AVL insertion took 9.28 ms versus 7.69 ms for the BST, while search
+                improved from 83.88 ms to 67.05 ms. Balancing incurs overhead but prevents worst-case structural
+                degeneration. These timings are hardware-dependent, do not directly time the original application, and
+                exclude end-to-end CSV loading and key-comparison counts.</p>
+            <h3>Future improvements</h3>
+            <p>Benchmark larger and more representative datasets, measure memory and key-comparison costs, and automate invariant and regression tests in continuous integration. These are proposed improvements.</p>
         </section>
-        <section id="narrative">
-            <h2>Enhancement Narrative</h2>
-            <p><a class="resource-link" href="../documents/enhancement-two-narrative.docx" download>Download Word
-                    narrative</a></p>
+        <section id="resources">
+            <h2>Project Resources</h2>
+            <p>Review the versioned source, implementation differences, technical documentation, or download the original and enhanced coursework.</p>
+            <ul class="resource-list">
+                <li><a href="https://github.com/rtpurtha384/CS499-Algorithms-and-Data-Structures/tree/baseline-v1.0">Browse
+                        original source</a></li>
+                <li><a href="https://github.com/rtpurtha384/CS499-Algorithms-and-Data-Structures/tree/enhancement-v1.0">Browse
+                        reviewed enhanced source</a></li>
+                <li><a
+                        href="https://github.com/rtpurtha384/CS499-Algorithms-and-Data-Structures/compare/baseline-v1.0...enhancement-v1.0">Compare
+                        implementations</a></li>
+                <li><a
+                        href="https://github.com/rtpurtha384/CS499-Algorithms-and-Data-Structures/tree/cs499-enhancement">Enhanced
+                        repository and README</a></li>
+                <li><a
+                        href="https://github.com/rtpurtha384/CS499-Algorithms-and-Data-Structures/tree/cs499-enhancement/docs">Technical
+                        documentation</a></li>
+                <li><a href="../artifacts/algorithms-original.zip" download>Download original source ZIP</a></li>
+                <li><a href="../artifacts/algorithms-enhanced.zip" download>Download enhanced source ZIP</a></li>
+                <li><a href="../academic.html#code-review">Watch the capstone code review</a></li>
+            </ul>
+        </section>
+        <section id="narrative" class="academic-evidence">
+        <h2>Enhancement Narrative</h2>
+        <p>The original academic reflection includes the full enhancement history, feedback, and course outcome alignment.</p>
+        <p><a class="resource-link" href="../documents/enhancement-two-narrative.docx" download>Download Word narrative</a></p>
+        <details class="narrative-disclosure"><summary>Read full enhancement narrative</summary>
             <h3>Artifact Description</h3>
             <p>The artifact selected for the Algorithms and Data Structures category is the ABCU Advising Program, which
                 was originally designed to load course information from a CSV file, store records in a binary search
@@ -588,35 +625,23 @@
                 verification, and reliable performance measurements are important to software delivery. The enhancement
                 of the artifact provides a solid example of my ability to improve an existing product while preserving
                 its intended functionality and explaining the design trade-offs to a technical audience.</p>
-        </section>
-        <section id="resources">
-            <h2>Project Resources</h2>
-            <ul class="resource-list">
-                <li><a href="https://github.com/rtpurtha384/CS499-Algorithms-and-Data-Structures/tree/baseline-v1.0">Browse
-                        original source</a></li>
-                <li><a href="https://github.com/rtpurtha384/CS499-Algorithms-and-Data-Structures/tree/enhancement-v1.0">Browse
-                        reviewed enhanced source</a></li>
-                <li><a
-                        href="https://github.com/rtpurtha384/CS499-Algorithms-and-Data-Structures/compare/baseline-v1.0...enhancement-v1.0">Compare
-                        implementations</a></li>
-                <li><a
-                        href="https://github.com/rtpurtha384/CS499-Algorithms-and-Data-Structures/tree/cs499-enhancement">Enhanced
-                        repository and README</a></li>
-                <li><a
-                        href="https://github.com/rtpurtha384/CS499-Algorithms-and-Data-Structures/tree/cs499-enhancement/docs">Technical
-                        documentation</a></li>
-                <li><a href="../artifacts/algorithms-original.zip" download>Download original source ZIP</a></li>
-                <li><a href="../artifacts/algorithms-enhanced.zip" download>Download enhanced source ZIP</a></li>
-                <li><a href="../index.html#code-review">Watch the capstone code review</a></li>
-            </ul>
-        </section>
-        <p><a href="../index.html#enhancements">← Back to artifact enhancements</a></p>
-    </main>
-    <footer>
-        <div class="container">
-            <p>Richard Purtha | Computer Science ePortfolio</p>
+        </details>
+        <details class="narrative-disclosure"><summary>View course outcome alignment</summary>
+            <div id="outcomes" class="outcome-notes">
+            <h3>Course Outcome Alignment</h3>
+            <p>Outcome Three is the primary focus: algorithmic design and evaluation of trade-offs. Modular C++
+                implementation and repeatable verification support Outcome Four; technical communication supports
+                Outcome Two. Reproducible documentation supports Outcome One without implying team development. Outcome
+                Five receives limited supporting evidence, not comprehensive security analysis.</p>
+        </div></details>
+    </section>
+        <div class="case-end-links">
+            <a href="../index.html#enhancements">← Back to featured projects</a>
+            <a href="../academic.html">Academic portfolio</a>
         </div>
+    </main>
+    <footer class="case-footer">
+        <div class="container"><span>Rick Purtha · Indianapolis, IN</span><a href="../academic.html">Academic archive</a><a href="#main">Back to content ↑</a></div>
     </footer>
 </body>
-
 </html>

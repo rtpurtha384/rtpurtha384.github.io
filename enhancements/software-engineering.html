@@ -1,44 +1,59 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Software Design and Engineering | Richard Purtha</title>
+    <meta name="description" content="Android Event Tracking — Secure Application Modernization. Engineering case study by Rick Purtha.">
+    <meta name="theme-color" content="#101114">
+    <title>Android Event Tracking | Rick Purtha</title>
     <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="case-study.css">
 </head>
-
-<body>
-    <header class="project-header">
-        <div class="container">
-            <a class="portfolio-brand" href="../index.html">
-                Richard Purtha | ePortfolio
-            </a>
-            <p>Enhancement One · Software Design and Engineering</p>
-            <h1>Android Event Tracking Application</h1>
-            <p>Java · Android · SQLite · JUnit · Gradle</p>
+<body class="case-study">
+    <a class="case-skip" href="#main">Skip to content</a>
+    <header class="case-masthead">
+        <div class="container case-nav">
+            <a class="case-brand" href="../index.html"><span aria-hidden="true">RP</span> Rick Purtha</a>
+            <nav aria-label="Portfolio navigation">
+                <a href="../index.html#enhancements">Projects</a>
+                <a href="../index.html#skills">Skills</a>
+                <a href="../index.html#experience">Experience</a>
+                <a href="../index.html#about">About</a>
+                <a href="../index.html#contact">Contact</a>
+            </nav>
+            <a class="case-button case-outline" href="../documents/richard-purtha-resume.pdf" download>Résumé ↓</a>
         </div>
     </header>
-    <nav aria-label="Main navigation">
-        <div class="container"><a href="../index.html">Home</a><a href="../index.html#code-review">Code Review</a><a
-                href="#comparison">Engineering Improvements</a><a href="#testing">Testing</a><a
-                href="#narrative">Narrative</a><a href="#resources">Resources</a></div>
+    <div class="case-hero">
+        <div class="container">
+            <a class="case-back" href="../index.html#enhancements">← All projects</a>
+            <p class="case-category">Software design &amp; quality · Individual academic project</p>
+            <h1>Android Event Tracking</h1>
+            <p class="case-subtitle">Secure Application Modernization</p>
+            <p class="case-lead">Refactored a working Android application to improve maintainability, protect stored credentials, isolate user data, and make core workflows testable.</p>
+            <ul class="case-tech" aria-label="Technologies"><li>Java</li><li>Android SDK</li><li>SQLite</li><li>JUnit</li><li>Gradle</li></ul>
+            <div class="case-actions">
+                <a class="case-button case-primary" href="https://github.com/rtpurtha384/CS499-Software-Design-and-Engineering/tree/enhancement-v1.0">View enhanced source ↗</a>
+                <a class="case-button case-outline" href="#resources">Project resources ↓</a>
+            </div>
+            <div class="case-stats" aria-label="Selected engineering results"><div class="case-stat"><strong>33</strong><span>Reported passing enhancement tests</span></div><div class="case-stat"><strong>9</strong><span>Technical enhancement commits</span></div><div class="case-stat"><strong>4</strong><span>Automated test categories</span></div></div>
+            <p class="case-metric-note">33 enhancement-specific tests were reported passing in the instructor-reviewed narrative; historical logs are unavailable for independent reproduction.</p>
+        </div>
+    </div>
+    <nav class="case-section-nav" aria-label="Case study sections">
+        <div class="container"><a href="#overview">Overview</a><a href="#comparison">Architecture</a><a href="#security">Security</a><a href="#testing">Testing</a><a href="#tradeoffs">Limitations</a><a href="#resources">Resources</a><a href="#narrative">Narrative</a></div>
     </nav>
-    <main class="container">
-        <section>
-            <h2>Project Overview</h2>
+    <main id="main" class="container software-page">
+        <section id="overview">
+            <h2>Project Overview and Technical Challenge</h2>
             <p>Originally developed in June 2026 for CS 360, this Android application supports account registration,
                 login, event management, local SQLite persistence and optional SMS reminder settings. The capstone
                 enhancement focuses on maintainability, credential protection, user-specific data access and
                 testability.</p>
-            <div class="card-grid">
-                <div class="card metric"><strong>33</strong>Reported passing enhancement tests</div>
-                <div class="card metric"><strong>9</strong>Technical enhancement commits</div>
-                <div class="card metric"><strong>4</strong>Automated test categories</div>
-            </div>
+            <p>The original application accomplished its scheduling purpose, but activity-centered database logic, plaintext credentials, and a shared event list created maintainability and data-isolation risks. The goal was to address those issues without expanding the app beyond its original features.</p>
         </section>
         <section id="comparison">
-            <h2>Original vs. Enhanced Implementation</h2>
+            <h2>Architecture and Engineering Improvements</h2>
             <div class="table-scroll">
                 <table>
                     <thead>
@@ -94,15 +109,19 @@
                 </div>
             </div>
             <p>Conceptual view: supporting components include PasswordHasher, EventValidator and SessionManager.</p>
-            <h3>Security and design trade-offs</h3>
+        </section>
+
+        <section id="security">
+            <h2>Security and Data Integrity</h2>
             <p>New credentials use PBKDF2WithHmacSHA1 with random salts, 210,000 iterations and a 256-bit derived key.
                 Legacy plaintext credentials are upgraded after successful login. Shared legacy events are intentionally
                 removed during migration because their ownership cannot be determined reliably. These changes address
                 identified risks without claiming comprehensive production security.</p>
         </section>
+
         <section id="testing">
             <h2>Testing and Verification</h2>
-            <div class="table-scroll">
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable project evidence table">
                 <table>
                     <thead>
                         <tr>
@@ -139,17 +158,43 @@
                 Historical logs and screenshots are unavailable; the results have not been independently reproduced for
                 this publication. A dedicated test emulator was used to avoid affecting development data.</p>
         </section>
-        <section id="outcomes">
-            <h2>Course Outcome Alignment</h2>
-            <p>The strongest evidence supports Outcome Four (engineering techniques and tools) and Outcome Five
-                (security mindset). Design trade-offs support Outcome Three, while the narrative, code review and
-                technical documentation support Outcome Two. Reproducible documentation supports collaborative practices
-                relevant to Outcome One without implying team development.</p>
+
+        <section id="tradeoffs">
+            <h2>Design Trade-offs and Limitations</h2>
+            <p>The migration deliberately removes shared legacy event records whose ownership cannot be determined. This protects user-specific access but sacrifices those legacy records. Local credential protection and event isolation do not establish comprehensive production security.</p>
+            <h3>Future improvements</h3>
+            <p>For a production-oriented iteration, evaluate a stronger password-hashing configuration, a migration strategy that can safely recover or assign legacy event ownership, and continuous integration for unit and emulator tests. These are proposed improvements, not completed features.</p>
         </section>
-        <section id="narrative">
-            <h2>Enhancement Narrative</h2>
-            <p><a class="resource-link" href="../documents/enhancement-one-narrative.docx" download>Download Word
-                    narrative</a></p>
+        <section id="resources">
+            <h2>Project Resources</h2>
+            <p>Review the versioned source, implementation differences, technical documentation, or download the original and enhanced coursework.</p>
+            <ul class="resource-list">
+                <li><a href="https://github.com/rtpurtha384/CS499-Software-Design-and-Engineering/tree/baseline-v1.0">Browse
+                        original source</a></li>
+                <li><a
+                        href="https://github.com/rtpurtha384/CS499-Software-Design-and-Engineering/tree/enhancement-v1.0">Browse
+                        reviewed enhanced source</a></li>
+                <li><a
+                        href="https://github.com/rtpurtha384/CS499-Software-Design-and-Engineering/compare/baseline-v1.0...enhancement-v1.0">Compare
+                        implementations</a></li>
+                <li><a
+                        href="https://github.com/rtpurtha384/CS499-Software-Design-and-Engineering/tree/cs499-enhancement">Enhanced
+                        repository and README</a></li>
+                <li><a
+                        href="https://github.com/rtpurtha384/CS499-Software-Design-and-Engineering/tree/cs499-enhancement/docs">Technical
+                        documentation</a></li>
+                <li><a href="../artifacts/software-engineering-original.zip" download>Download original source ZIP</a>
+                    (historical baseline; not recommended for real credentials)</li>
+                <li><a href="../artifacts/software-engineering-enhanced.zip" download>Download enhanced source ZIP</a>
+                </li>
+                <li><a href="../academic.html#code-review">Watch the capstone code review</a></li>
+            </ul>
+        </section>
+        <section id="narrative" class="academic-evidence">
+        <h2>Enhancement Narrative</h2>
+        <p>The original academic reflection includes the full enhancement history, feedback, and course outcome alignment.</p>
+        <p><a class="resource-link" href="../documents/enhancement-one-narrative.docx" download>Download Word narrative</a></p>
+        <details class="narrative-disclosure"><summary>Read full enhancement narrative</summary>
             <h3>Artifact Description</h3>
             <p>The artifact selected for the Software Design and Engineering category is a Java-based Event Tracking
                 application for managing and tracking a user’s schedule of events originally developed in Android Studio
@@ -253,38 +298,23 @@
                 architecture, security improvements, build requirements, and testing procedures while maintaining
                 separate version-controlled references to the original and enhanced implementations. These additions
                 further support the maintainability, reproducibility, and professional presentation of the artifact.</p>
-        </section>
-        <section id="resources">
-            <h2>Project Resources</h2>
-            <ul class="resource-list">
-                <li><a href="https://github.com/rtpurtha384/CS499-Software-Design-and-Engineering/tree/baseline-v1.0">Browse
-                        original source</a></li>
-                <li><a
-                        href="https://github.com/rtpurtha384/CS499-Software-Design-and-Engineering/tree/enhancement-v1.0">Browse
-                        reviewed enhanced source</a></li>
-                <li><a
-                        href="https://github.com/rtpurtha384/CS499-Software-Design-and-Engineering/compare/baseline-v1.0...enhancement-v1.0">Compare
-                        implementations</a></li>
-                <li><a
-                        href="https://github.com/rtpurtha384/CS499-Software-Design-and-Engineering/tree/cs499-enhancement">Enhanced
-                        repository and README</a></li>
-                <li><a
-                        href="https://github.com/rtpurtha384/CS499-Software-Design-and-Engineering/tree/cs499-enhancement/docs">Technical
-                        documentation</a></li>
-                <li><a href="../artifacts/software-engineering-original.zip" download>Download original source ZIP</a>
-                    (historical baseline; not recommended for real credentials)</li>
-                <li><a href="../artifacts/software-engineering-enhanced.zip" download>Download enhanced source ZIP</a>
-                </li>
-                <li><a href="../index.html#code-review">Watch the capstone code review</a></li>
-            </ul>
-        </section>
-        <p><a href="../index.html#enhancements">← Back to artifact enhancements</a></p>
-    </main>
-    <footer>
-        <div class="container">
-            <p>Richard Purtha | Computer Science ePortfolio</p>
+        </details>
+        <details class="narrative-disclosure"><summary>View course outcome alignment</summary>
+            <div id="outcomes" class="outcome-notes">
+            <h3>Course Outcome Alignment</h3>
+            <p>The strongest evidence supports Outcome Four (engineering techniques and tools) and Outcome Five
+                (security mindset). Design trade-offs support Outcome Three, while the narrative, code review and
+                technical documentation support Outcome Two. Reproducible documentation supports collaborative practices
+                relevant to Outcome One without implying team development.</p>
+        </div></details>
+    </section>
+        <div class="case-end-links">
+            <a href="../index.html#enhancements">← Back to featured projects</a>
+            <a href="../academic.html">Academic portfolio</a>
         </div>
+    </main>
+    <footer class="case-footer">
+        <div class="container"><span>Rick Purtha · Indianapolis, IN</span><a href="../academic.html">Academic archive</a><a href="#main">Back to content ↑</a></div>
     </footer>
 </body>
-
 </html>
